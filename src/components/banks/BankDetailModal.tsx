@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   X, 
   Building2, 
@@ -9,6 +10,7 @@ import {
   Search,
   Plus
 } from 'lucide-react';
+import { modalBackdropVariants, modalPanelVariants } from '../../utils/motionPresets';
 import { useTransactions } from '../../context/TransactionContext';
 import { formatCurrency } from '../../utils/formatters';
 import { formatDate, formatTime } from '../../utils/dateUtils';
@@ -70,11 +72,25 @@ export const BankDetailModal: React.FC<BankDetailModalProps> = ({
     );
   }, [bankTransactions, searchTerm]);
 
-  if (!bank || !stats) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-2xl rounded-3xl bg-slate-900 border border-slate-700/80 shadow-[0_0_60px_rgba(79,70,229,0.3)] p-6 sm:p-7 text-left text-white max-h-[90vh] flex flex-col">
+    <AnimatePresence>
+      {bank && stats && (
+        <motion.div
+          variants={modalBackdropVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          onClick={onClose}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+        >
+          <motion.div
+            variants={modalPanelVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-2xl rounded-3xl bg-slate-900 border border-slate-700/80 shadow-[0_0_60px_rgba(79,70,229,0.3)] p-6 sm:p-7 text-left text-white max-h-[90vh] flex flex-col"
+          >
         {/* Header */}
         <div className="flex items-start justify-between pb-4 border-b border-slate-800 flex-shrink-0">
           <div className="flex items-center gap-3">
@@ -266,7 +282,9 @@ export const BankDetailModal: React.FC<BankDetailModalProps> = ({
             onClose={() => setIsAdjustModalOpen(false)}
           />
         )}
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

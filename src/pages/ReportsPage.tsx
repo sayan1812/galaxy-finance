@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
+import { GALAXY_SPRING } from '../utils/motionPresets';
 import { 
   BarChart3, 
   Calendar 
@@ -126,7 +128,7 @@ export const ReportsPage: React.FC = () => {
       {/* Date Period Filter Bar */}
       <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+          <div className="relative isolate flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
             {[
               { id: 'today', label: 'Today' },
               { id: 'this_week', label: 'This Week' },
@@ -135,19 +137,29 @@ export const ReportsPage: React.FC = () => {
               { id: 'this_year', label: 'This Year' },
               { id: 'all', label: 'All Time' },
               { id: 'custom', label: 'Custom Range' },
-            ].map((p) => (
-              <button
-                key={p.id}
-                onClick={() => setPeriod(p.id as TimeRangeFilter)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
-                  period === p.id
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
+            ].map((p) => {
+              const isActive = period === p.id;
+              return (
+                <button
+                  key={p.id}
+                  onClick={() => setPeriod(p.id as TimeRangeFilter)}
+                  className={`relative px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                    isActive
+                      ? 'text-white'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="reportsPeriodTabIndicator"
+                      transition={GALAXY_SPRING}
+                      className="absolute inset-0 rounded-xl bg-emerald-600 shadow-xs z-0"
+                    />
+                  )}
+                  <span className="relative z-10">{p.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5 self-end sm:self-auto">

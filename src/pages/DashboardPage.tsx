@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Wallet, 
   TrendingUp, 
@@ -31,6 +32,8 @@ import { BankDetailModal } from '../components/banks/BankDetailModal';
 import { BankModal } from '../components/banks/BankModal';
 import { CashExpenseModal } from '../components/cash/CashExpenseModal';
 import { AnimatedCounter } from '../components/common/AnimatedCounter';
+import { SpotlightCard } from '../components/common/SpotlightCard';
+import { GALAXY_SPRING, staggerContainer, fadeUpItem } from '../utils/motionPresets';
 import type { BankAccount } from '../types';
 
 interface DashboardPageProps {
@@ -63,9 +66,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   const recentTransactions = transactions.slice(0, 5);
 
   return (
-    <div className="space-y-6 pb-12 text-left">
+    <motion.div
+      variants={staggerContainer}
+      initial="hidden"
+      animate="visible"
+      className="space-y-6 pb-12 text-left"
+    >
       {/* SECTION 1: BALANCE & TELEMETRY HERO */}
-      <div className="reveal-on-scroll stagger-1 relative rounded-3xl p-6 sm:p-8 bg-[var(--card-bg)] border border-[var(--card-border)] shadow-xl backdrop-blur-xl text-[var(--text-primary)] overflow-hidden fin-card">
+      <SpotlightCard
+        variants={fadeUpItem}
+        hoverLift={false}
+        className="rounded-3xl p-6 sm:p-8 text-[var(--text-primary)] shadow-xl"
+      >
         {/* Subtle Ambient Radial Mesh */}
         <div 
           className="absolute -top-24 -right-24 w-96 h-96 rounded-full blur-3xl pointer-events-none opacity-20"
@@ -187,61 +199,81 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           <div className="w-full lg:w-auto flex flex-col lg:items-end gap-2.5">
             {/* Primary Action CTA + Responsive Balanced Action Grid */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
-              <button
+              <motion.button
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.985 }}
+                transition={GALAXY_SPRING}
                 onClick={() => setIsAddModalOpen(true)}
-                className="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl font-black text-sm tracking-wide shadow-md transition cursor-pointer active:scale-[0.98]"
+                className="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl font-black text-sm tracking-wide shadow-md transition cursor-pointer"
               >
                 <Plus size={17} className="stroke-[2.8]" />
                 <span>Record Transaction</span>
-              </button>
+              </motion.button>
 
               <div className="grid grid-cols-3 sm:flex sm:items-center gap-2 w-full sm:w-auto">
                 {/* Cash Action */}
-                <button
+                <motion.button
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={GALAXY_SPRING}
                   onClick={() => openAddCashModal('INCOME')}
-                  className="inline-flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer active:scale-[0.98] hover:-translate-y-0.5 px-3 sm:px-4 py-2.5 rounded-xl border border-emerald-500/35 bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 gap-1.5"
+                  className="inline-flex items-center justify-center font-bold text-xs transition-colors duration-200 cursor-pointer px-3 sm:px-4 py-2.5 rounded-xl border border-emerald-500/35 bg-emerald-500/15 text-emerald-500 dark:text-emerald-400 gap-1.5"
                   title="Cash Inflow"
                 >
                   <ArrowDownLeft size={15} className="stroke-[2.5]" />
                   <span>Cash</span>
-                </button>
+                </motion.button>
 
                 {/* Outflow Action */}
-                <button
+                <motion.button
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={GALAXY_SPRING}
                   onClick={() => openAddCashModal('EXPENSE')}
-                  className="inline-flex items-center justify-center font-bold text-xs transition-all duration-200 cursor-pointer active:scale-[0.98] hover:-translate-y-0.5 px-3 sm:px-4 py-2.5 rounded-xl border border-rose-500/35 bg-rose-500/15 text-rose-500 dark:text-rose-400 gap-1.5"
+                  className="inline-flex items-center justify-center font-bold text-xs transition-colors duration-200 cursor-pointer px-3 sm:px-4 py-2.5 rounded-xl border border-rose-500/35 bg-rose-500/15 text-rose-500 dark:text-rose-400 gap-1.5"
                   title="Log Outflow"
                 >
                   <ArrowUpRight size={15} className="stroke-[2.5]" />
                   <span>Outflow</span>
-                </button>
+                </motion.button>
 
                 {/* Vaults & Banks */}
-                <button
+                <motion.button
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={GALAXY_SPRING}
                   onClick={() => onNavigate('banks')}
                   className="btn-secondary inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer"
                   title="Manage Vaults & Banks"
                 >
                   <Building2 size={14} />
                   <span className="truncate">Vaults & Banks</span>
-                </button>
+                </motion.button>
               </div>
             </div>
           </div>
         </div>
 
         {/* This Month's Income & Expense Strip (Clean Currency Without Jarring Prefix Glyphs) */}
-        <div className="mt-6 pt-4 border-t border-[var(--divider)] grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+        <div className="relative z-10 mt-6 pt-4 border-t border-[var(--divider)] grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div>
             <span className="text-[10px] uppercase font-mono font-bold text-[var(--text-secondary)] block">This Month's Inflow</span>
             <span className="text-base font-black font-mono text-emerald-500">
-              {isMasked ? maskCurrency(settings?.currency) : formatCurrency(monthIncome, settings?.currency)}
+              {isMasked ? (
+                maskCurrency(settings?.currency)
+              ) : (
+                <AnimatedCounter value={monthIncome} prefix={settings?.currency?.symbol || '₹'} />
+              )}
             </span>
           </div>
           <div>
             <span className="text-[10px] uppercase font-mono font-bold text-[var(--text-secondary)] block">This Month's Outflow</span>
             <span className="text-base font-black font-mono text-rose-500">
-              {isMasked ? maskCurrency(settings?.currency) : formatCurrency(monthExpense, settings?.currency)}
+              {isMasked ? (
+                maskCurrency(settings?.currency)
+              ) : (
+                <AnimatedCounter value={monthExpense} prefix={settings?.currency?.symbol || '₹'} />
+              )}
             </span>
           </div>
           <div>
@@ -253,14 +285,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           <div>
             <span className="text-[10px] uppercase font-mono font-bold text-[var(--text-secondary)] block">Physical Cash Reserves</span>
             <span className="text-base font-black font-mono text-[var(--text-primary)]">
-              {isMasked ? maskCurrency(settings?.currency) : formatCurrency(cashBalance, settings?.currency)}
+              {isMasked ? (
+                maskCurrency(settings?.currency)
+              ) : (
+                <AnimatedCounter value={cashBalance} prefix={settings?.currency?.symbol || '₹'} />
+              )}
             </span>
           </div>
         </div>
-      </div>
+      </SpotlightCard>
 
       {/* SECTION 2: FINANCIAL GALAXY */}
-      <div className="reveal-on-scroll stagger-2">
+      <motion.div variants={fadeUpItem}>
         <div className="flex items-center justify-between mb-3">
           <div>
             <h2 className="text-lg font-black text-[var(--text-headings)] tracking-tight flex items-center gap-2">
@@ -277,15 +313,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           onSelectBank={(bs) => setSelectedBank(bs.bank)}
           onSelectCategory={(_cat) => onNavigate('reports')}
         />
-      </div>
+      </motion.div>
 
       {/* SECTION 3: FINANCIAL COMMAND CENTER */}
-      <div className="reveal-on-scroll stagger-3">
+      <motion.div variants={fadeUpItem}>
         <CommandCenterSummary />
-      </div>
+      </motion.div>
 
       {/* SECTION 4: MY BANKS & CASH WALLET PREVIEW */}
-      <div className="reveal-on-scroll stagger-4 grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <motion.div variants={fadeUpItem} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 Cols: My Banks Quick Grid */}
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
@@ -298,12 +334,22 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                 </span>
               </h3>
               <p className="text-xs text-[var(--text-secondary)]">
-                Total Bank Balance: <strong className="text-[var(--text-primary)] font-mono">{isMasked ? maskCurrency(settings?.currency) : formatCurrency(totalBankBalance, settings?.currency)}</strong>
+                Total Bank Balance:{' '}
+                <strong className="text-[var(--text-primary)] font-mono">
+                  {isMasked ? (
+                    maskCurrency(settings?.currency)
+                  ) : (
+                    <AnimatedCounter value={totalBankBalance} prefix={settings?.currency?.symbol || '₹'} />
+                  )}
+                </strong>
               </p>
             </div>
 
             <div className="flex items-center gap-2">
-              <button
+              <motion.button
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.985 }}
+                transition={GALAXY_SPRING}
                 onClick={() => {
                   setEditingBank(null);
                   setIsAddBankOpen(true);
@@ -311,7 +357,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                 className="btn-primary px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer"
               >
                 Add Bank
-              </button>
+              </motion.button>
               <button
                 onClick={() => onNavigate('banks')}
                 className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-bold flex items-center gap-1 cursor-pointer"
@@ -332,12 +378,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {bankStatsList.slice(0, 4).map((bs) => (
-                <div
+                <SpotlightCard
                   key={bs.bank.id}
                   onClick={() => setSelectedBank(bs.bank)}
-                  className="p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] fin-card shadow-xs cursor-pointer text-left flex flex-col justify-between"
+                  tapScale
+                  className="p-4 rounded-2xl shadow-xs cursor-pointer text-left flex flex-col justify-between"
                 >
-                  <div>
+                  <div className="relative z-10">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-2.5">
                         <span 
@@ -353,24 +400,31 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                     </div>
 
                     <div className="mt-3 text-lg font-black font-mono text-[var(--text-headings)]">
-                      {isMasked ? maskCurrency(settings?.currency) : formatCurrency(bs.currentBalance, settings?.currency)}
+                      {isMasked ? (
+                        maskCurrency(settings?.currency)
+                      ) : (
+                        <AnimatedCounter value={bs.currentBalance} prefix={settings?.currency?.symbol || '₹'} />
+                      )}
                     </div>
                   </div>
 
-                  <div className="mt-3 pt-2 border-t border-[var(--divider)] flex items-center justify-between text-[11px] text-[var(--text-secondary)] font-mono">
+                  <div className="relative z-10 mt-3 pt-2 border-t border-[var(--divider)] flex items-center justify-between text-[11px] text-[var(--text-secondary)] font-mono">
                     <span className="text-emerald-500 font-semibold">{isMasked ? maskCurrency(settings?.currency) : formatCurrency(bs.totalIncome, settings?.currency)}</span>
                     <span className="text-rose-500 font-semibold">{isMasked ? maskCurrency(settings?.currency) : formatCurrency(bs.totalExpense, settings?.currency)}</span>
                     <span className="text-[var(--text-secondary)]">{bs.transactionCount} txs</span>
                   </div>
-                </div>
+                </SpotlightCard>
               ))}
             </div>
           )}
         </div>
 
         {/* Right 1 Col: Cash Wallet Box */}
-        <div className="p-6 rounded-3xl bg-[var(--card-bg)] border border-[var(--card-border)] shadow-md flex flex-col justify-between text-left fin-card">
-          <div>
+        <SpotlightCard
+          hoverLift={false}
+          className="p-6 rounded-3xl shadow-md flex flex-col justify-between text-left"
+        >
+          <div className="relative z-10">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <Wallet className="text-[var(--accent-primary)]" size={20} />
@@ -390,38 +444,50 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                 Cash Available
               </span>
               <div className="text-3xl font-black font-mono text-[var(--text-headings)] tracking-tight">
-                {isMasked ? maskCurrency(settings?.currency) : formatCurrency(cashBalance, settings?.currency)}
+                {isMasked ? (
+                  maskCurrency(settings?.currency)
+                ) : (
+                  <AnimatedCounter value={cashBalance} prefix={settings?.currency?.symbol || '₹'} />
+                )}
               </div>
             </div>
           </div>
 
-          <div className="space-y-2">
-            <button
+          <div className="relative z-10 space-y-2">
+            <motion.button
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.985 }}
+              transition={GALAXY_SPRING}
               onClick={() => openAddCashModal('INCOME')}
               className="w-full py-2.5 rounded-xl btn-primary font-bold text-xs shadow-xs transition cursor-pointer"
             >
               Add Cash
-            </button>
-            <button
+            </motion.button>
+            <motion.button
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.985 }}
+              transition={GALAXY_SPRING}
               onClick={() => openAddCashModal('EXPENSE')}
               className="w-full py-2.5 rounded-xl btn-secondary font-bold text-xs transition cursor-pointer text-rose-500"
             >
               Cash Outflow
-            </button>
+            </motion.button>
           </div>
-        </div>
-      </div>
+        </SpotlightCard>
+      </motion.div>
 
       {/* SECTION 5: WHERE IS MY MONEY GOING? */}
-      <div className="reveal-on-scroll stagger-5">
+      <motion.div variants={fadeUpItem}>
         <WhereIsMoneyGoingChart />
-      </div>
+      </motion.div>
 
       {/* Budget Alerts Banner */}
-      <BudgetAlertBanner onViewBudgets={() => onNavigate('budgets')} />
+      <motion.div variants={fadeUpItem}>
+        <BudgetAlertBanner onViewBudgets={() => onNavigate('budgets')} />
+      </motion.div>
 
       {/* 4 CORE CHARTS GRID */}
-      <div className="reveal-on-scroll stagger-5 grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <motion.div variants={fadeUpItem} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <ExpenseCategoryChart title="Expense Distribution & Category Breakdown" showPeriodSelector />
         <div className="fin-card">
           <PaymentMethodChart />
@@ -432,10 +498,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         <div className="fin-card">
           <IncomeExpenseChart />
         </div>
-      </div>
+      </motion.div>
 
       {/* RECENT TRANSACTIONS STREAM */}
-      <div className="reveal-on-scroll stagger-6 p-6 rounded-3xl bg-[var(--card-bg)] border border-[var(--card-border)] shadow-sm space-y-4 fin-card">
+      <motion.div variants={fadeUpItem} className="p-6 rounded-3xl bg-[var(--card-bg)] border border-[var(--card-border)] shadow-sm space-y-4 fin-card">
         <div className="flex items-center justify-between pb-3 border-b border-[var(--divider)]">
           <div>
             <h3 className="text-base font-black text-[var(--text-headings)] flex items-center gap-2">
@@ -462,12 +528,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
               No transactions recorded yet. Tap + to add your first entry
             </div>
           ) : (
-            recentTransactions.map((tx) => (
-              <TransactionItem key={tx.id} transaction={tx} />
-            ))
+            <AnimatePresence initial={false}>
+              {recentTransactions.map((tx) => (
+                <TransactionItem key={tx.id} transaction={tx} />
+              ))}
+            </AnimatePresence>
           )}
         </div>
-      </div>
+      </motion.div>
 
       {/* Modals */}
       <BankModal
@@ -490,6 +558,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         isOpen={isCashExpenseOpen}
         onClose={() => setIsCashExpenseOpen(false)}
       />
-    </div>
+    </motion.div>
   );
 };

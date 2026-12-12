@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { GALAXY_SPRING } from '../../utils/motionPresets';
 import {
   ResponsiveContainer,
   PieChart,
@@ -231,38 +233,43 @@ export const ExpenseCategoryChart: React.FC<ExpenseCategoryChartProps> = ({
         {/* Optional Period Selector (When self-controlled) */}
         {showPeriodSelector && !propTransactions && (
           <div
-            className={`flex items-center p-1 rounded-xl text-xs font-semibold ${
+            className={`relative isolate flex items-center p-1 rounded-xl text-xs font-semibold ${
               isDark
                 ? 'bg-[#1A312C]/90 border border-[#89D7B7]/20 text-[#89D7B7]'
                 : 'bg-slate-100 border border-slate-200 text-slate-600'
             }`}
           >
-            <button
-              type="button"
-              onClick={() => setPeriodFilter('month')}
-              className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
-                periodFilter === 'month'
-                  ? isDark
-                    ? 'bg-[#89D7B7] text-[#10221E] font-bold shadow-xs'
-                    : 'bg-white text-slate-900 font-bold shadow-xs'
-                  : 'hover:opacity-80'
-              }`}
-            >
-              This Month
-            </button>
-            <button
-              type="button"
-              onClick={() => setPeriodFilter('all')}
-              className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${
-                periodFilter === 'all'
-                  ? isDark
-                    ? 'bg-[#89D7B7] text-[#10221E] font-bold shadow-xs'
-                    : 'bg-white text-slate-900 font-bold shadow-xs'
-                  : 'hover:opacity-80'
-              }`}
-            >
-              All Time
-            </button>
+            {([
+              { id: 'month' as const, label: 'This Month' },
+              { id: 'all' as const, label: 'All Time' },
+            ]).map((tab) => {
+              const isActive = periodFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setPeriodFilter(tab.id)}
+                  className={`relative px-3 py-1 rounded-lg transition-colors cursor-pointer ${
+                    isActive
+                      ? isDark
+                        ? 'text-[#10221E] font-bold'
+                        : 'text-slate-900 font-bold'
+                      : 'hover:opacity-80'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="expensePeriodTabIndicator"
+                      transition={GALAXY_SPRING}
+                      className={`absolute inset-0 rounded-lg z-0 shadow-xs ${
+                        isDark ? 'bg-[#89D7B7]' : 'bg-white'
+                      }`}
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

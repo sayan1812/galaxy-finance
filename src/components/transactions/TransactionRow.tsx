@@ -1,4 +1,6 @@
+import { motion } from 'framer-motion';
 import { ArrowUpRight, ArrowDownLeft, Copy, Edit3, Trash2 } from 'lucide-react';
+import { GALAXY_SPRING } from '../../utils/motionPresets';
 import type { Transaction } from '../../types';
 import { useTransactions } from '../../context/TransactionContext';
 import { formatCurrency, maskCurrency } from '../../utils/formatters';
@@ -62,9 +64,14 @@ export const TransactionRow: React.FC<TransactionRowProps> = ({
   const timeDisplay = transaction.time || formatTime(transaction.createdAt || transaction.date);
 
   return (
-    <div
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={GALAXY_SPRING}
       onClick={handleClick}
-      className="group relative flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] hover:bg-[var(--row-hover-bg)] cursor-pointer select-none transition-all duration-150 shadow-xs"
+      className="group relative flex items-center justify-between p-3.5 sm:p-4 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] hover:bg-[var(--row-hover-bg)] cursor-pointer select-none transition-colors duration-150 shadow-xs"
     >
       {/* Left: Category Icon & Metadata */}
       <div className="flex items-center gap-3.5 min-w-0 flex-1 mr-3">
@@ -167,6 +174,6 @@ export const TransactionRow: React.FC<TransactionRowProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };

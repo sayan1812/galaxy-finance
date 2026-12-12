@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   X, 
   Building2, 
@@ -10,6 +11,7 @@ import {
   Plus,
   AlertCircle
 } from 'lucide-react';
+import { modalBackdropVariants, modalPanelVariants } from '../../utils/motionPresets';
 import { useTransactions } from '../../context/TransactionContext';
 import type { 
   TransactionType, 
@@ -355,21 +357,29 @@ export const TransactionFormModal: React.FC = () => {
     handleClose();
   };
 
-  if (!isAddModalOpen) return null;
-
   const availableCategories = categories.filter(
     (c) => c.type === 'BOTH' || c.type === type || (type === 'TRANSFER' && c.name === 'Transfer')
   );
 
   return (
-    <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-200"
-      onClick={handleClose}
-    >
-      <div 
-        className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto transform transition-all text-left flex flex-col max-h-[92vh]"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {isAddModalOpen && (
+        <motion.div
+          variants={modalBackdropVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-md overflow-y-auto"
+          onClick={handleClose}
+        >
+          <motion.div
+            variants={modalPanelVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto text-left flex flex-col max-h-[92vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-5 pb-3 border-b border-slate-100 dark:border-slate-800/80">
           <div>
@@ -868,7 +878,9 @@ export const TransactionFormModal: React.FC = () => {
             </div>
           </div>
         )}
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

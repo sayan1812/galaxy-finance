@@ -1,4 +1,5 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect } from 'react';
+import { motion, useSpring, useTransform } from 'framer-motion';
 
 interface AnimatedCounterProps {
   value: number;
@@ -10,67 +11,37 @@ interface AnimatedCounterProps {
 
 export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   value,
-  duration = 800,
+  duration = 500,
   formatter,
   className = '',
-  prefix = ''
+  prefix = '',
 }) => {
-  const safeValue = (value === null || value === undefined || Number.isNaN(Number(value))) ? 0 : Number(value);
-  const [displayValue, setDisplayValue] = useState<number>(safeValue);
-  const prevValueRef = useRef<number>(safeValue);
-  const animationFrameRef = useRef<number | null>(null);
+  const safeValue =
+    value === null || value === undefined || Number.isNaN(Number(value)) ? 0 : Number(value);
+
+  const spring = useSpring(safeValue, {
+    duration,
+    bounce: 0,
+  });
 
   useEffect(() => {
-    const startValue = prevValueRef.current;
-    const endValue = safeValue;
-    prevValueRef.current = safeValue;
+    spring.set(safeValue);
+  }, [spring, safeValue]);
 
-    if (startValue === endValue) {
-      setDisplayValue(endValue);
-      return;
+  const display = useTransform(spring, (latest) => {
+    const safeNum = Number.isNaN(latest) ? 0 : latest;
+    if (formatter) {
+      return formatter(safeNum);
     }
-
-    const startTime = performance.now();
-
-    const updateCounter = (currentTime: number) => {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-
-      // Ease-out cubic formula for organic deceleration
-      const easeOut = 1 - Math.pow(1 - progress, 3);
-      const currentVal = startValue + (endValue - startValue) * easeOut;
-
-      setDisplayValue(currentVal);
-
-      if (progress < 1) {
-        animationFrameRef.current = requestAnimationFrame(updateCounter);
-      } else {
-        setDisplayValue(endValue);
-      }
-    };
-
-    animationFrameRef.current = requestAnimationFrame(updateCounter);
-
-    return () => {
-      if (animationFrameRef.current !== null) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
-    };
-  }, [safeValue, duration]);
-
-  const num = Number(displayValue);
-  const safeNum = Number.isNaN(num) ? 0 : num;
-  const isNegative = safeNum < 0;
-  const absNum = Math.abs(safeNum);
-
-  const formatted = formatter 
-    ? formatter(safeNum) 
-    : Math.round(absNum).toLocaleString('en-IN');
+    const isNegative = safeNum < 0;
+    const rounded = Math.round(Math.abs(safeNum));
+    return `${isNegative ? '-' : ''}${prefix}${rounded.toLocaleString('en-IN')}`;
+  });
 
   return (
-    <span className={`inline-block transition-colors duration-300 ${className}`}>
-      {formatter ? formatted : `${isNegative ? '-' : ''}${prefix}${formatted}`}
-    </span>
+    <motion.span className={`inline-block transition-colors duration-300 ${className}`}>
+      {display}
+    </motion.span>
   );
 };
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { TransactionProvider, useTransactions } from './context/TransactionContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -249,16 +250,18 @@ const AppGate: React.FC = () => {
 
 export function App() {
   return (
-    <ErrorBoundary>
-      <ThemeProvider>
-        <AuthProvider>
-          <TransactionProvider>
-            <AppGate />
-            <MobileInstallBanner />
-          </TransactionProvider>
-        </AuthProvider>
-      </ThemeProvider>
-    </ErrorBoundary>
+    <MotionConfig reducedMotion="user">
+      <ErrorBoundary>
+        <ThemeProvider>
+          <AuthProvider>
+            <TransactionProvider>
+              <AppGate />
+              <MobileInstallBanner />
+            </TransactionProvider>
+          </AuthProvider>
+        </ThemeProvider>
+      </ErrorBoundary>
+    </MotionConfig>
   );
 }
 

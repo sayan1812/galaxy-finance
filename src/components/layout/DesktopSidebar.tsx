@@ -1,4 +1,6 @@
 import React from 'react';
+import { motion } from 'framer-motion';
+import { GALAXY_SPRING } from '../../utils/motionPresets';
 import { 
   Orbit, 
   Calendar, 
@@ -66,33 +68,42 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ currentTab, setC
         <div className="space-y-2">
           {/* Quick Cash Operations */}
           <div className="grid grid-cols-2 gap-1.5">
-            <button
+            <motion.button
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.985 }}
+              transition={GALAXY_SPRING}
               onClick={() => setIsAddCashModalOpen(true)}
               className="btn-slate-subtle flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl font-bold text-xs tracking-wide shadow-xs transition-all cursor-pointer"
             >
               <Banknote size={14} className="text-emerald-500" />
               <span>Cash Inflow</span>
-            </button>
-            <button
+            </motion.button>
+            <motion.button
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.985 }}
+              transition={GALAXY_SPRING}
               onClick={() => setIsCashExpenseModalOpen(true)}
               className="btn-slate-subtle flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl font-bold text-xs tracking-wide shadow-xs transition-all cursor-pointer text-[var(--accent-outflow)]"
             >
               <Minus size={14} />
               <span>Outflow</span>
-            </button>
+            </motion.button>
           </div>
 
-          <button
+          <motion.button
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.985 }}
+            transition={GALAXY_SPRING}
             onClick={() => setIsAddModalOpen(true)}
             className="w-full btn-hover flex items-center justify-center gap-2 py-2.5 px-4 rounded-2xl font-bold text-xs tracking-wide shadow-md transition-all cursor-pointer"
           >
             <Plus size={16} className="stroke-[2.5]" />
             <span>Record Transaction</span>
-          </button>
+          </motion.button>
         </div>
 
         {/* Navigation Menu */}
-        <nav className="space-y-1">
+        <nav className="relative isolate space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentTab === item.id;
@@ -101,19 +112,26 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ currentTab, setC
               <button
                 key={item.id}
                 onClick={() => setCurrentTab(item.id)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer text-left nav-item-hover ${
+                className={`relative w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-colors cursor-pointer text-left nav-item-hover ${
                   isActive
-                    ? 'bg-[var(--row-hover-bg)] text-[var(--text-headings)] border border-[var(--card-border-hover)] shadow-xs'
+                    ? 'text-[var(--text-headings)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--row-hover-bg)]'
                 }`}
               >
-                <div className="flex items-center gap-3">
+                {isActive && (
+                  <motion.div
+                    layoutId="sidebarActiveIndicator"
+                    transition={GALAXY_SPRING}
+                    className="absolute inset-0 rounded-2xl bg-[var(--row-hover-bg)] border border-[var(--card-border-hover)] shadow-xs z-0"
+                  />
+                )}
+                <div className="relative z-10 flex items-center gap-3">
                   <Icon size={18} className={isActive ? 'text-[var(--accent-primary)]' : 'text-[var(--text-secondary)]'} />
                   <span>{item.label}</span>
                 </div>
 
                 {item.badge !== undefined && item.badge > 0 && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[var(--row-hover-bg)] text-[var(--accent-primary)] border border-[var(--card-border)]">
+                  <span className="relative z-10 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[var(--row-hover-bg)] text-[var(--accent-primary)] border border-[var(--card-border)]">
                     {item.badge}
                   </span>
                 )}

@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import * as THREE from 'three';
+import { GALAXY_SPRING } from '../../utils/motionPresets';
 import { 
   Orbit, 
   RotateCcw, 
@@ -673,36 +675,50 @@ export const FinancialGalaxy3D: React.FC<FinancialGalaxy3DProps> = ({
       <div className="absolute top-3 sm:top-4 left-3 sm:left-4 right-3 sm:right-4 z-10 pointer-events-none flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
         {/* View Switcher Tabs with no-scrollbar and shrink-0 */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar w-full sm:w-auto pointer-events-auto">
-          <div className={`flex items-center p-1 rounded-2xl backdrop-blur-md shadow-sm shrink-0 transition-colors ${
+          <div className={`relative isolate flex items-center p-1 rounded-2xl backdrop-blur-md shadow-sm shrink-0 transition-colors ${
             isLight
               ? 'bg-white/90 border border-[#287A74]/20'
               : 'bg-[#1A312C]/90 border border-[#89D7B7]/20'
           }`}>
             <button
               onClick={() => setGalaxyMode('accounts')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 galaxyMode === 'accounts'
-                  ? 'bg-[var(--accent-primary)] text-[var(--accent-contrast)] shadow-xs'
+                  ? 'text-[var(--accent-contrast)]'
                   : isLight
                     ? 'text-[#133834] hover:text-[#287A74]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
-              <Orbit size={14} className="shrink-0" />
-              <span className="whitespace-nowrap">Accounts Orbit</span>
+              {galaxyMode === 'accounts' && (
+                <motion.div
+                  layoutId="galaxyModeTabIndicator"
+                  transition={GALAXY_SPRING}
+                  className="absolute inset-0 rounded-xl bg-[var(--accent-primary)] shadow-xs z-0"
+                />
+              )}
+              <Orbit size={14} className="shrink-0 relative z-10" />
+              <span className="whitespace-nowrap relative z-10">Accounts Orbit</span>
             </button>
             <button
               onClick={() => setGalaxyMode('expenses')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 galaxyMode === 'expenses'
-                  ? 'bg-[var(--accent-surface)] text-[var(--text-primary)] border border-[var(--accent-primary)]/40 shadow-xs'
+                  ? 'text-[var(--text-primary)]'
                   : isLight
                     ? 'text-[#133834] hover:text-[#287A74]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
-              <TrendingDown size={14} className="shrink-0" />
-              <span className="whitespace-nowrap">Expense Universe</span>
+              {galaxyMode === 'expenses' && (
+                <motion.div
+                  layoutId="galaxyModeTabIndicator"
+                  transition={GALAXY_SPRING}
+                  className="absolute inset-0 rounded-xl bg-[var(--accent-surface)] border border-[var(--accent-primary)]/40 shadow-xs z-0"
+                />
+              )}
+              <TrendingDown size={14} className="shrink-0 relative z-10" />
+              <span className="whitespace-nowrap relative z-10">Expense Universe</span>
             </button>
           </div>
 

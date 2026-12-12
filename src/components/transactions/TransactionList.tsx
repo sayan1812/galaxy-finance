@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { Plus, Trash2, Inbox } from 'lucide-react';
 import type { Transaction } from '../../types';
 import { useTransactions } from '../../context/TransactionContext';
@@ -152,17 +153,21 @@ export const TransactionList: React.FC<TransactionListProps> = ({
 
             {/* List of items in this group */}
             <div className="space-y-2">
-              {group.items.map((t) => (
-                <TransactionItem key={t.id} transaction={t} />
-              ))}
+              <AnimatePresence initial={false}>
+                {group.items.map((t) => (
+                  <TransactionItem key={t.id} transaction={t} />
+                ))}
+              </AnimatePresence>
             </div>
           </div>
         ))
       ) : (
         <div className="space-y-2">
-          {transactions.map((t) => (
-            <TransactionItem key={t.id} transaction={t} showDate />
-          ))}
+          <AnimatePresence initial={false}>
+            {transactions.map((t) => (
+              <TransactionItem key={t.id} transaction={t} showDate />
+            ))}
+          </AnimatePresence>
         </div>
       )}
 
