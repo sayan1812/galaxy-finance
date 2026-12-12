@@ -121,7 +121,7 @@ app.use('/api/v1/download', downloadRoutes);
 app.use('/download', downloadRoutes);
 
 // Legacy APK Route Deprecation — Direct uncompiled APK delivery decommissioned in favor of verified 1-Tap PWA
-app.all(['/downloads/*', '/download/apk', '/api/download/apk'], (req, res) => {
+app.all(['/downloads/{*splat}', '/download/apk', '/api/download/apk'], (req, res) => {
   res.status(410).json({
     status: 'deprecated',
     message: 'Direct APK downloads are decommissioned. Please install Galaxy Finance via native 1-Tap PWA from your browser.'

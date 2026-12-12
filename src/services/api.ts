@@ -133,6 +133,11 @@ export const api = {
     return res.data;
   },
 
+  async eraseAllFinancialData() {
+    const res = await apiClient.delete('/users/erase-all');
+    return res.data;
+  },
+
   // --- Accounts (MongoDB Vaults) ---
   async getAccounts() {
     const token = getAuthToken();

@@ -16,7 +16,7 @@ router.get('/info', (req, res) => {
 });
 
 // Decommission uncompiled APK streaming
-router.all(['/apk', '/*'], (req, res) => {
+router.all(['/apk', '/{*splat}'], (req, res) => {
   res.status(410).json({
     status: 'deprecated',
     message: 'Direct uncompiled APK downloads are removed. Please install Galaxy Finance directly via 1-Tap PWA on your phone.'

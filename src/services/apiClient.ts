@@ -139,6 +139,16 @@ class ApiClient {
     return res;
   }
 
+  async eraseAllFinancialData() {
+    return this.request<{
+      success: boolean;
+      message: string;
+      erased?: { transactions: number; accounts: number };
+    }>('/users/erase-all', {
+      method: 'DELETE'
+    });
+  }
+
   async logout() {
     try {
       await this.request('/auth/logout', { method: 'POST' });

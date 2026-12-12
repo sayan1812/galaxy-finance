@@ -30,7 +30,7 @@ export const DataManagement: React.FC = () => {
     exportBackupJSON, 
     importBackupJSON, 
     resetToSampleData, 
-    clearAllData 
+    eraseAllFinancialData 
   } = useTransactions();
 
   const { user, isAuthenticated, setIsAuthModalOpen, setAuthModalMode, logout } = useAuth();
@@ -40,7 +40,25 @@ export const DataManagement: React.FC = () => {
   const [importStatus, setImportStatus] = useState<string>('');
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
   const [isClearConfirmOpen, setIsClearConfirmOpen] = useState(false);
+  const [isErasing, setIsErasing] = useState(false);
+  const [eraseError, setEraseError] = useState<string | null>(null);
   const [isDeleteAccountModalOpen, setIsDeleteAccountModalOpen] = useState(false);
+
+  const handleConfirmErase = async () => {
+    setIsErasing(true);
+    setEraseError(null);
+    try {
+      await eraseAllFinancialData();
+      setIsClearConfirmOpen(false);
+      setImportStatus('All financial data has been permanently erased.');
+      setTimeout(() => setImportStatus(''), 4000);
+    } catch (err: any) {
+      console.error('Erase failed:', err);
+      setEraseError(err?.message || 'Could not erase data. Check your connection and try again.');
+    } finally {
+      setIsErasing(false);
+    }
+  };
 
   const handleExportBackup = () => {
     const jsonStr = exportBackupJSON();
@@ -493,14 +511,19 @@ export const DataManagement: React.FC = () => {
       <ConfirmModal
         isOpen={isClearConfirmOpen}
         title="Erase All Financial Data?"
-        message="Are you sure you want to permanently clear all transactions, budgets, and recurring schedules? This cannot be undone."
+        message="Are you sure you want to permanently clear all transactions, accounts, budgets, and recurring schedules? This cannot be undone."
         confirmLabel="Erase Everything"
+        loadingLabel="Erasing..."
+        isLoading={isErasing}
+        errorMessage={eraseError}
         isDestructive={true}
-        onConfirm={() => {
-          clearAllData();
-          setIsClearConfirmOpen(false);
+        onConfirm={handleConfirmErase}
+        onCancel={() => {
+          if (!isErasing) {
+            setEraseError(null);
+            setIsClearConfirmOpen(false);
+          }
         }}
-        onCancel={() => setIsClearConfirmOpen(false)}
       />
 
       <DeleteAccountModal

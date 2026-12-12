@@ -3,6 +3,7 @@ import User from '../models/User.js';
 import Account from '../models/Account.js';
 import Transaction from '../models/Transaction.js';
 import { authenticateOrDemo } from '../middleware/mongoAuth.js';
+import { eraseAllFinancialData } from '../controllers/userController.js';
 
 const router = express.Router();
 
@@ -116,6 +117,9 @@ router.patch('/me', authenticateOrDemo, async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+// DELETE /api/v1/users/erase-all & /api/users/erase-all
+router.delete('/erase-all', authenticateOrDemo, eraseAllFinancialData);
 
 // DELETE /api/v1/users/me (User Account Self-Deletion & Purge)
 router.delete('/me', authenticateOrDemo, async (req, res) => {

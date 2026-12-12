@@ -160,6 +160,7 @@ export interface TransactionContextType {
   setCosmicTheme: (theme: CosmicTheme) => void;
   resetToSampleData: () => void;
   clearAllData: () => void;
+  eraseAllFinancialData: () => Promise<void>;
   exportBackupJSON: () => string;
   importBackupJSON: (jsonString: string) => boolean;
 
@@ -1371,15 +1372,64 @@ export const TransactionProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setBankAccounts([]);
     setCashWalletConfig({ openingCash: 0, updatedAt: new Date().toISOString() });
     setCategories(DEFAULT_CATEGORIES);
+    setSelectedBankDetail(null);
+    setEditingBank(null);
+    setSelectedTransaction(null);
+    setEditingTransaction(null);
+    setDuplicateCandidate(null);
     financialIntegrationService.resetAccounts();
     setConnectedAccounts(financialIntegrationService.getAccounts());
     categorizationService.clearAllLearnedRules();
+
+    if (typeof window !== 'undefined') {
+      const financialKeysToRemove = [
+        STORAGE_KEYS.TRANSACTIONS,
+        STORAGE_KEYS.BUDGETS,
+        STORAGE_KEYS.RECURRING,
+        STORAGE_KEYS.CATEGORIES,
+        STORAGE_KEYS.BANKS,
+        STORAGE_KEYS.CASH_WALLET,
+        'galaxy_transactions',
+        'galaxy_accounts',
+        'galaxy_budgets',
+        'galaxy_schedules',
+        'galaxy_custom_categories',
+        'cached_accounts',
+        'rupeewise_connected_accounts_v1',
+        'rupeewise_merchant_rules',
+      ];
+      financialKeysToRemove.forEach((key) => {
+        try {
+          localStorage.removeItem(key);
+        } catch {
+          // ignore
+        }
+      });
+    }
+
     setSyncStatus({
       state: 'IDLE',
       lastSyncedAt: null,
       message: 'All financial data cleared.',
     });
   }, []);
+
+  const eraseAllFinancialData = useCallback(async () => {
+    if (api.getToken()) {
+      await api.eraseAllFinancialData();
+    }
+    clearAllData();
+    triggerMicroInteraction(
+      'TRANSACTION_DELETED',
+      'All Data Erased',
+      'All financial data has been permanently erased.',
+      undefined,
+      '🧹'
+    );
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('galaxy:ledger-updated'));
+    }
+  }, [clearAllData, triggerMicroInteraction]);
 
   const exportBackupJSON = useCallback((): string => {
     const data = {
@@ -1818,6 +1868,7 @@ export const TransactionProvider: React.FC<{ children: React.ReactNode }> = ({ c
         setCosmicTheme,
         resetToSampleData,
         clearAllData,
+        eraseAllFinancialData,
         exportBackupJSON,
         importBackupJSON,
 
@@ -1952,6 +2003,7 @@ export const DEFAULT_FALLBACK_TRANSACTION_CONTEXT: TransactionContextType = {
   setCosmicTheme: () => {},
   resetToSampleData: () => {},
   clearAllData: () => {},
+  eraseAllFinancialData: async () => {},
   exportBackupJSON: () => '',
   importBackupJSON: () => false,
   todayIncome: 0,
