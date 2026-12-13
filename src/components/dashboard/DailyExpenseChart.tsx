@@ -60,10 +60,10 @@ export const DailyExpenseChart: React.FC = () => {
   const totalPeriodExpense = chartData.reduce((sum, d) => sum + d.amount, 0);
   const avgDailyExpense = Math.round(totalPeriodExpense / daysCount);
 
-  const gridStroke = isDark ? 'rgba(137, 215, 183, 0.15)' : 'rgba(40, 122, 116, 0.12)';
-  const tickColor = isDark ? 'rgba(255, 244, 225, 0.72)' : '#55A9A0';
-  const axisColor = isDark ? 'rgba(137, 215, 183, 0.22)' : 'rgba(40, 122, 116, 0.18)';
-  const barFill = isDark ? '#FF8A8A' : '#D9534F';
+  const gridStroke = isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(17, 27, 38, 0.08)';
+  const tickColor = isDark ? '#A6B2BF' : '#475569';
+  const axisColor = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(17, 27, 38, 0.14)';
+  const barFill = isDark ? '#FF747E' : '#D93E4A';
 
   return (
     <div className="fin-card p-5 rounded-3xl flex flex-col justify-between">

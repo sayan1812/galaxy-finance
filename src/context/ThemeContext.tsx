@@ -18,7 +18,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (saved === 'dark' || saved === 'galaxy' || saved === 'light') {
       return saved as ThemeMode;
     }
-    return 'light';
+    return 'dark';
   });
 
   useEffect(() => {

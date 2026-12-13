@@ -12,23 +12,23 @@ import { formatCurrency } from '../../utils/formatters';
 import { isSameMonth } from '../../utils/dateUtils';
 
 const DARK_JADE_PIE_PALETTE = [
-  '#89D7B7', // Luminous Jade
-  '#428475', // Mid Emerald
-  '#AEEED3', // Mint Glow
-  '#FFF4E1', // Soft Cream
-  '#55A9A0', // Soft Spruce
-  '#287A74', // Rich Pine Teal
-  '#FF8A8A', // Soft Coral Outflow
+  '#9BE8C0', // Mint Primary
+  '#70B7FF', // Azure Info
+  '#B69CFF', // Analytics Violet
+  '#F0B978', // Warning Amber
+  '#FF747E', // Outflow Coral
+  '#55A9A0', // Spruce Teal
+  '#F4F7FA', // Crisp Ice
 ];
 
 const LIGHT_JADE_PIE_PALETTE = [
-  '#287A74', // Rich Pine Teal
-  '#55A9A0', // Soft Spruce
-  '#AEEED3', // Mint Glow
-  '#143834', // Charcoal Emerald
-  '#389E89', // Seafoam Teal
-  '#D9534F', // Coral Outflow
-  '#E0C870', // Amber Mist
+  '#108A5C',
+  '#2B72D6',
+  '#7C5CE6',
+  '#C97A1E',
+  '#D93E4A',
+  '#55A9A0',
+  '#0B1119',
 ];
 
 export const CategoryPieChart: React.FC = () => {
@@ -73,12 +73,12 @@ export const CategoryPieChart: React.FC = () => {
   }, [transactions, categories, piePalette]);
 
   // Bi-modal tooltip styles
-  const tooltipBg = isDark ? 'rgba(66, 132, 117, 0.94)' : 'rgba(255, 255, 255, 0.96)';
-  const tooltipBorder = isDark ? 'rgba(137, 215, 183, 0.3)' : 'rgba(40, 122, 116, 0.22)';
-  const tooltipShadow = isDark ? '0 8px 24px -4px rgba(0, 0, 0, 0.5)' : '0 8px 24px -4px rgba(40, 122, 116, 0.12)';
-  const tooltipText = isDark ? '#FFF4E1' : '#143834';
-  const tooltipMuted = isDark ? 'rgba(255, 244, 225, 0.72)' : '#55A9A0';
-  const strokeColor = isDark ? '#1A312C' : '#FFFFFF';
+  const tooltipBg = isDark ? 'rgba(17, 27, 38, 0.95)' : 'rgba(255, 255, 255, 0.96)';
+  const tooltipBorder = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(17, 27, 38, 0.12)';
+  const tooltipShadow = isDark ? '0 12px 32px -4px rgba(0, 0, 0, 0.65)' : '0 8px 24px -4px rgba(11, 17, 25, 0.12)';
+  const tooltipText = isDark ? '#F4F7FA' : '#0B1119';
+  const tooltipMuted = isDark ? '#A6B2BF' : '#475569';
+  const strokeColor = isDark ? '#111B26' : '#FFFFFF';
 
   return (
     <div className="fin-card p-5 rounded-3xl flex flex-col justify-between">

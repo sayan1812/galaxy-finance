@@ -48,16 +48,16 @@ export const BudgetsPage: React.FC = () => {
         <div>
           <RiseTitle
             text="Monthly Category Budgets"
-            className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight"
+            className="font-display text-xl sm:text-2xl font-bold text-[var(--text-headings)] tracking-tight"
           />
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-[var(--text-secondary)]">
             Set spending targets and prevent overspending with automated warnings
           </p>
         </div>
 
         <MagneticButton
           onClick={handleAddNew}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md shadow-emerald-600/20 cursor-pointer"
+          className="btn-primary flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer"
         >
           <Plus size={16} />
           <span>Set Category Budget</span>
@@ -65,32 +65,32 @@ export const BudgetsPage: React.FC = () => {
       </motion.div>
 
       {/* Overview Stat Card */}
-      <motion.div variants={fadeUpItem} className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4">
+      <motion.div variants={fadeUpItem} className="fin-card rounded-3xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+            <span className="text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider">
               Total Budget Health
             </span>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+            <div className="flex items-baseline gap-2 mt-1 font-mono tabular-nums">
+              <span className="text-2xl sm:text-3xl font-black text-[var(--text-headings)]">
                 <AnimatedCounter value={totalSpent} prefix={settings.currency?.symbol || '₹'} />
               </span>
-              <span className="text-sm font-semibold text-slate-400">
+              <span className="text-sm font-semibold text-[var(--text-secondary)]">
                 / {formatCurrency(totalBudgeted, settings.currency)}
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-[var(--text-secondary)] mt-1">
               {overallRemaining >= 0
                 ? `${formatCurrency(overallRemaining, settings.currency)} remaining across all category budgets`
                 : `Exceeded total budget allocation by ${formatCurrency(Math.abs(overallRemaining), settings.currency)}`}
             </p>
           </div>
 
-          <div className="text-right sm:text-right w-full sm:w-auto">
-            <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
+          <div className="text-left sm:text-right w-full sm:w-auto font-mono tabular-nums">
+            <span className="text-2xl font-black text-[var(--accent-primary)]">
               {formatPercentage(overallPercent)}
             </span>
-            <span className="block text-[11px] text-slate-400">overall utilized</span>
+            <span className="block text-[11px] text-[var(--text-muted)]">overall utilized</span>
           </div>
         </div>
 
@@ -102,9 +102,9 @@ export const BudgetsPage: React.FC = () => {
               ? 'bg-rose-500'
               : overallPercent >= (settings.budgetAlertThreshold || 80)
               ? 'bg-amber-500'
-              : 'bg-emerald-500'
+              : 'bg-[var(--accent-primary)]'
           }
-          trackClassName="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"
+          trackClassName="h-3 w-full bg-[var(--bg-subsurface)] border border-[var(--card-border)] rounded-full overflow-hidden"
         />
       </motion.div>
 
@@ -121,19 +121,19 @@ export const BudgetsPage: React.FC = () => {
           ))}
         </div>
       ) : (
-        <div className="text-center p-12 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 space-y-3">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+        <div className="text-center p-12 fin-card rounded-3xl space-y-3">
+          <div className="w-16 h-16 rounded-2xl bg-[var(--row-hover-bg)] border border-[var(--card-border)] text-[var(--accent-primary)] flex items-center justify-center mx-auto">
             <PiggyBank size={32} />
           </div>
-          <h3 className="text-base font-bold text-slate-800 dark:text-white">
+          <h3 className="text-base font-bold text-[var(--text-headings)]">
             No Budgets Set Yet
           </h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+          <p className="text-xs text-[var(--text-secondary)] max-w-sm mx-auto">
             Create your first budget (e.g. Food: ₹5,000, Shopping: ₹3,000) to keep your monthly spending under control.
           </p>
           <button
             onClick={handleAddNew}
-            className="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow-md shadow-emerald-600/20 cursor-pointer"
+            className="btn-primary px-4 py-2 rounded-xl text-xs cursor-pointer"
           >
             Create Category Budget
           </button>

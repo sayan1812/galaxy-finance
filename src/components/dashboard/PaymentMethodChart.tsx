@@ -1,5 +1,7 @@
 import React, { useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { useTransactions } from '../../context/TransactionContext';
+import { FERNLY_EASE_OUT } from '../../utils/motionPresets';
 import { PAYMENT_METHODS } from '../../constants/categories';
 import type { PaymentMethod } from '../../types';
 import { formatCurrency, formatPercentage } from '../../utils/formatters';
@@ -66,13 +68,17 @@ export const PaymentMethodChart: React.FC = () => {
       {totalExpense > 0 ? (
         <div className="space-y-4">
           <div className="h-3 w-full bg-[var(--bg-subsurface)] border border-[var(--card-border)] rounded-full overflow-hidden flex">
-            {methodStats.map((item) => {
+            {methodStats.map((item, idx) => {
               if (item.percent <= 0) return null;
               return (
-                <div
+                <motion.div
                   key={item.method}
+                  initial={{ scaleX: 0 }}
+                  whileInView={{ scaleX: 1 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.65, delay: idx * 0.05, ease: FERNLY_EASE_OUT }}
                   style={{ width: `${item.percent}%` }}
-                  className={`${getMethodColor(item.method)} h-full transition-all`}
+                  className={`${getMethodColor(item.method)} h-full origin-left`}
                   title={`${item.label}: ${formatCurrency(item.amount, settings.currency)} (${formatPercentage(item.percent)})`}
                 />
               );

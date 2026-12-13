@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { GALAXY_SPRING, FINITY_TIMINGS } from '../../utils/motionPresets';
 import { Plus, Trash2, Inbox } from 'lucide-react';
 import type { Transaction } from '../../types';
 import { useTransactions } from '../../context/TransactionContext';
@@ -100,28 +101,35 @@ export const TransactionList: React.FC<TransactionListProps> = ({
   return (
     <div className="space-y-6">
       {/* Bulk action toolbar if items are selected */}
-      {selectedIds.length > 0 && (
-        <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-900 text-white dark:bg-slate-800 shadow-lg animate-in slide-in-from-top-2">
-          <div className="flex items-center gap-2.5 text-xs font-semibold pl-2">
-            <span>{selectedIds.length} item(s) selected</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={toggleSelectAll}
-              className="px-3 py-1.5 rounded-lg text-xs bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-slate-200 transition"
-            >
-              {selectedIds.length === transactions.length ? 'Deselect All' : 'Select All'}
-            </button>
-            <button
-              onClick={() => setIsBulkDeleteModalOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition shadow-xs"
-            >
-              <Trash2 size={14} />
-              <span>Delete</span>
-            </button>
-          </div>
-        </div>
-      )}
+      <AnimatePresence>
+        {selectedIds.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1, transition: GALAXY_SPRING }}
+            exit={{ opacity: 0, y: -8, scale: 0.98, transition: FINITY_TIMINGS.micro }}
+            className="flex items-center justify-between p-3 rounded-2xl bg-slate-900 text-white dark:bg-slate-800 shadow-lg"
+          >
+            <div className="flex items-center gap-2.5 text-xs font-semibold pl-2">
+              <span>{selectedIds.length} item(s) selected</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={toggleSelectAll}
+                className="px-3 py-1.5 rounded-lg text-xs bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 text-slate-200 transition cursor-pointer"
+              >
+                {selectedIds.length === transactions.length ? 'Deselect All' : 'Select All'}
+              </button>
+              <button
+                onClick={() => setIsBulkDeleteModalOpen(true)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition shadow-xs cursor-pointer"
+              >
+                <Trash2 size={14} />
+                <span>Delete</span>
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Grouped View */}
       {grouped ? (
@@ -153,7 +161,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
 
             {/* List of items in this group */}
             <div className="space-y-2">
-              <AnimatePresence initial={false}>
+              <AnimatePresence mode="popLayout" initial={false}>
                 {group.items.map((t) => (
                   <TransactionItem key={t.id} transaction={t} />
                 ))}
@@ -163,7 +171,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
         ))
       ) : (
         <div className="space-y-2">
-          <AnimatePresence initial={false}>
+          <AnimatePresence mode="popLayout" initial={false}>
             {transactions.map((t) => (
               <TransactionItem key={t.id} transaction={t} showDate />
             ))}

@@ -26,7 +26,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { RealtimeDateBadge } from '../common/RealtimeDateBadge';
 import { MagneticButton } from '../common/MotionPrimitives';
-import { FERNLY_EASE_OUT, GALAXY_SPRING } from '../../utils/motionPresets';
+import { FERNLY_EASE_OUT, GALAXY_SPRING, dropdownMenuVariants } from '../../utils/motionPresets';
 
 interface HeaderProps {
   currentTab: string;
@@ -80,15 +80,15 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, setCurrentTab, onOpe
             <div className="flex items-center gap-3 cursor-pointer" onClick={() => setCurrentTab('dashboard')}>
               <img
                 src={logoImg}
-                alt="Galaxy Finance Logo"
-                className="w-9 h-9 object-contain drop-shadow-[0_0_12px_rgba(56,189,248,0.45)]"
+                alt="RupeeWise Finance Logo"
+                className="w-9 h-9 object-contain drop-shadow-[0_0_12px_rgba(155,232,192,0.35)]"
               />
               <div className="flex flex-col">
-                <span className="text-base font-bold tracking-tight text-white dark:text-[#FFF4E1] leading-tight">
-                  Galaxy <span className="text-[#38BDF8]">Finance</span>
+                <span className="font-display text-base font-bold tracking-tight text-[var(--text-headings)] leading-tight">
+                  Rupee<span className="text-[var(--accent-primary)]">Wise</span>
                 </span>
-                <span className="text-[10px] uppercase tracking-widest text-[#89D7B7] font-semibold -mt-0.5">
-                  Your Wealth • In Orbit
+                <span className="text-[10px] uppercase tracking-widest text-[var(--text-secondary)] font-semibold -mt-0.5">
+                  Your Money • Your Control
                 </span>
               </div>
             </div>
@@ -161,9 +161,9 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, setCurrentTab, onOpe
                   transition={{ duration: 0.25, ease: FERNLY_EASE_OUT }}
                   className="flex items-center justify-center"
                 >
-                  {theme === 'light' && <Sun size={16} className="text-amber-500" />}
-                  {theme === 'dark' && <Moon size={16} className="text-[#89D7B7]" />}
-                  {theme === 'galaxy' && <Orbit size={16} className="text-[#89D7B7]" />}
+                  {theme === 'light' && <Sun size={16} className="text-[var(--accent-warning)]" />}
+                  {theme === 'dark' && <Moon size={16} className="text-[var(--accent-primary)]" />}
+                  {theme === 'galaxy' && <Orbit size={16} className="text-[var(--accent-secondary)]" />}
                 </motion.span>
               </AnimatePresence>
             </motion.button>
@@ -193,24 +193,24 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, setCurrentTab, onOpe
               {isAuthenticated && user ? (
                 <button
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1A312C]/80 border border-[#89D7B7]/20 hover:border-[#89D7B7]/40 transition cursor-pointer text-xs"
+                  className="flex items-center gap-2 px-3 py-1.5 min-h-[40px] rounded-full bg-[var(--card-bg)] border border-[var(--card-border)] hover:border-[var(--card-border-hover)] transition cursor-pointer text-xs"
                 >
                   {(user.photoURL || user.avatarUrl) ? (
                     <img
                       src={user.photoURL || user.avatarUrl}
                       alt={user.displayName || user.name || "User Avatar"}
-                      className="w-6 h-6 rounded-full object-cover border border-[#89D7B7]/40"
+                      className="w-6 h-6 rounded-full object-cover border border-[var(--accent-primary)]/40"
                       referrerPolicy="no-referrer"
                     />
                   ) : (
-                    <div className="w-6 h-6 rounded-full bg-[#89D7B7]/20 text-[#89D7B7] flex items-center justify-center font-bold text-xs">
+                    <div className="w-6 h-6 rounded-full bg-[var(--accent-primary)]/20 text-[var(--accent-primary)] flex items-center justify-center font-bold text-xs">
                       {(user.displayName || user.name || 'U').charAt(0).toUpperCase()}
                     </div>
                   )}
-                  <span className="text-xs font-medium text-[#FFF4E1] truncate max-w-[90px]">
+                  <span className="text-xs font-medium text-[var(--text-primary)] truncate max-w-[90px]">
                     {(user.displayName || user.name || "Account").split(' ')[0]}
                   </span>
-                  <ShieldCheck className="text-[#89D7B7]" size={14} />
+                  <ShieldCheck className="text-[var(--accent-primary)]" size={14} />
                 </button>
               ) : (
                 <button
@@ -226,57 +226,64 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, setCurrentTab, onOpe
               )}
 
               {/* User Dropdown */}
-              {userDropdownOpen && isAuthenticated && user && (
-                <div 
-                  className="absolute right-0 mt-2 w-60 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] shadow-2xl p-2 z-50 text-[var(--text-primary)] backdrop-blur-xl animate-micro-pop"
-                  onMouseLeave={() => setUserDropdownOpen(false)}
-                >
-                  <div className="px-3 py-2.5 border-b border-[var(--divider)] mb-1 flex items-center gap-3">
-                    {(user.photoURL || user.avatarUrl) ? (
-                      <img
-                        src={user.photoURL || user.avatarUrl}
-                        alt={user.displayName || user.name || "User Avatar"}
-                        className="w-10 h-10 rounded-full object-cover border border-[#89D7B7]/40 shrink-0"
-                        referrerPolicy="no-referrer"
-                      />
-                    ) : (
-                      <div className="w-10 h-10 rounded-full bg-[#89D7B7]/20 text-[#89D7B7] border border-[#89D7B7]/30 flex items-center justify-center font-bold text-sm font-mono shrink-0">
-                        {(user.displayName || user.name || 'U').charAt(0).toUpperCase()}
-                      </div>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-xs text-[var(--text-headings)] truncate">
-                        {user.displayName || user.name}
-                      </p>
-                      <p className="text-[11px] text-[var(--text-secondary)] truncate font-mono">{user.email}</p>
-                      <div className="mt-0.5 flex items-center gap-1 text-[10px] text-emerald-500 font-semibold">
-                        <ShieldCheck size={11} />
-                        <span>{user.emailVerified ? 'Verified Account' : 'Verification Pending'}</span>
+              <AnimatePresence>
+                {userDropdownOpen && isAuthenticated && user && (
+                  <motion.div 
+                    key="user-dropdown-menu"
+                    variants={dropdownMenuVariants}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                    className="absolute right-0 mt-2 w-60 rounded-2xl bg-[var(--card-bg)] border border-[var(--card-border)] shadow-2xl p-2 z-50 text-[var(--text-primary)] backdrop-blur-xl origin-top-right"
+                    onMouseLeave={() => setUserDropdownOpen(false)}
+                  >
+                    <div className="px-3 py-2.5 border-b border-[var(--divider)] mb-1 flex items-center gap-3">
+                      {(user.photoURL || user.avatarUrl) ? (
+                        <img
+                          src={user.photoURL || user.avatarUrl}
+                          alt={user.displayName || user.name || "User Avatar"}
+                          className="w-10 h-10 rounded-full object-cover border border-[var(--accent-primary)]/40 shrink-0"
+                          referrerPolicy="no-referrer"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-[var(--accent-primary)]/20 text-[var(--accent-primary)] border border-[var(--accent-primary)]/30 flex items-center justify-center font-bold text-sm font-mono shrink-0">
+                          {(user.displayName || user.name || 'U').charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-xs text-[var(--text-headings)] truncate">
+                          {user.displayName || user.name}
+                        </p>
+                        <p className="text-[11px] text-[var(--text-secondary)] truncate font-mono">{user.email}</p>
+                        <div className="mt-0.5 flex items-center gap-1 text-[10px] text-emerald-500 font-semibold">
+                          <ShieldCheck size={11} />
+                          <span>{user.emailVerified ? 'Verified Account' : 'Verification Pending'}</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setUserDropdownOpen(false);
-                      setCurrentTab('settings');
-                    }}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs hover:bg-[var(--row-hover-bg)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
-                  >
-                    <Settings2 size={14} />
-                    <span>Account Settings</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setUserDropdownOpen(false);
-                      logout();
-                    }}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs hover:bg-[var(--row-hover-bg)] text-[var(--accent-outflow)] transition mt-1"
-                  >
-                    <LogOut size={14} />
-                    <span>Sign Out</span>
-                  </button>
-                </div>
-              )}
+                    <button
+                      onClick={() => {
+                        setUserDropdownOpen(false);
+                        setCurrentTab('settings');
+                      }}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs hover:bg-[var(--row-hover-bg)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
+                    >
+                      <Settings2 size={14} />
+                      <span>Account Settings</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setUserDropdownOpen(false);
+                        logout();
+                      }}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs hover:bg-[var(--row-hover-bg)] text-[var(--accent-outflow)] transition mt-1 cursor-pointer"
+                    >
+                      <LogOut size={14} />
+                      <span>Sign Out</span>
+                    </button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </div>

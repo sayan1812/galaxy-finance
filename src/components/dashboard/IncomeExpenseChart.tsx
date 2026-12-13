@@ -46,11 +46,11 @@ export const IncomeExpenseChart: React.FC = () => {
   }, [transactions]);
 
   // Color tokens
-  const gridStroke = isDark ? 'rgba(137, 215, 183, 0.15)' : 'rgba(40, 122, 116, 0.12)';
-  const tickColor = isDark ? 'rgba(255, 244, 225, 0.72)' : '#55A9A0';
-  const axisColor = isDark ? 'rgba(137, 215, 183, 0.22)' : 'rgba(40, 122, 116, 0.18)';
-  const inflowFill = isDark ? '#89D7B7' : '#287A74';
-  const outflowFill = isDark ? '#FF8A8A' : '#D9534F';
+  const gridStroke = isDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(17, 27, 38, 0.08)';
+  const tickColor = isDark ? '#A6B2BF' : '#475569';
+  const axisColor = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(17, 27, 38, 0.14)';
+  const inflowFill = isDark ? '#9BE8C0' : '#108A5C';
+  const outflowFill = isDark ? '#FF747E' : '#D93E4A';
 
   return (
     <div className="fin-card p-5 rounded-2xl flex flex-col justify-between">

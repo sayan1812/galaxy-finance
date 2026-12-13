@@ -143,15 +143,15 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
           <div className="flex items-center gap-3 min-w-0">
             <img
               src={logoImg}
-              alt="Galaxy Finance Logo"
-              className="w-9 h-9 object-contain drop-shadow-[0_0_12px_rgba(56,189,248,0.45)] shrink-0"
+              alt="RupeeWise Finance Logo"
+              className="w-9 h-9 object-contain drop-shadow-[0_0_12px_rgba(155,232,192,0.35)] shrink-0"
             />
             <div className="flex flex-col min-w-0">
-              <span className="text-base font-bold tracking-tight text-white dark:text-[#FFF4E1] leading-tight truncate">
-                Galaxy <span className="text-[#38BDF8]">Finance</span>
+              <span className="font-display text-base font-bold tracking-tight text-[var(--text-headings)] leading-tight truncate">
+                Rupee<span className="text-[var(--accent-primary)]">Wise</span>
               </span>
-              <span className="text-[10px] uppercase tracking-widest text-[#89D7B7] font-semibold -mt-0.5 truncate">
-                Your Wealth • In Orbit
+              <span className="text-[10px] uppercase tracking-widest text-[var(--text-secondary)] font-semibold -mt-0.5 truncate">
+                Your Money • Your Control
               </span>
             </div>
           </div>

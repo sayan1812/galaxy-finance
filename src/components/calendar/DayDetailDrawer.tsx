@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   X, 
   ArrowUpRight, 
@@ -11,6 +12,7 @@ import {
 import { useTransactions } from '../../context/TransactionContext';
 import { formatCurrency } from '../../utils/formatters';
 import { formatDate } from '../../utils/dateUtils';
+import { modalBackdropVariants, FERNLY_EASE_OUT, FERNLY_EASE_IN } from '../../utils/motionPresets';
 import { TransactionItem } from '../transactions/TransactionItem';
 
 interface DayDetailDrawerProps {
@@ -26,12 +28,10 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
 }) => {
   const { transactions, settings, setIsAddCashModalOpen, setIsAddModalOpen } = useTransactions();
 
-  if (!dateStr) return null;
-
   // Filter all transactions on this date
-  const dayTransactions = transactions.filter((t) => {
-    return t.date && t.date.slice(0, 10) === dateStr;
-  });
+  const dayTransactions = dateStr
+    ? transactions.filter((t) => t.date && t.date.slice(0, 10) === dateStr)
+    : [];
 
   const totalIncome = dayTransactions
     .filter((t) => t.type === 'INCOME')
@@ -56,6 +56,7 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
   };
 
   const handleAddGeneral = () => {
+    if (!dateStr) return;
     if (onAddTransactionForDate) {
       onAddTransactionForDate(dateStr);
     } else {
@@ -64,14 +65,23 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center sm:justify-end p-3 sm:p-0 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
-      onClick={onClose}
-    >
-      <div
-        className="w-full sm:max-w-md h-[90vh] sm:h-full bg-white dark:bg-slate-900 sm:rounded-l-3xl shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden text-left"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {dateStr && (
+        <motion.div
+          variants={modalBackdropVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="fixed inset-0 z-50 flex items-center justify-center sm:justify-end p-3 sm:p-0 bg-black/60 backdrop-blur-xs"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0, transition: { duration: 0.3, ease: FERNLY_EASE_OUT } }}
+            exit={{ opacity: 0, x: 32, transition: { duration: 0.2, ease: FERNLY_EASE_IN } }}
+            className="w-full sm:max-w-md h-[90vh] sm:h-full bg-white dark:bg-slate-900 sm:rounded-l-3xl shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col overflow-hidden text-left"
+            onClick={(e) => e.stopPropagation()}
+          >
         {/* Drawer Header */}
         <div className="p-5 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -206,7 +216,9 @@ export const DayDetailDrawer: React.FC<DayDetailDrawerProps> = ({
             <span>Add Transaction</span>
           </button>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

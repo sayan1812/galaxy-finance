@@ -73,16 +73,17 @@ export const AuthCanvasBackground: React.FC = () => {
     const MAX_PULSES = 6;
 
     const initParticles = () => {
-      const count = Math.min(Math.floor((width * height) / 14000), 75);
+      const cap = width < 768 ? 34 : 68;
+      const count = Math.min(Math.floor((width * height) / 16000), cap);
       particles = [];
       for (let i = 0; i < count; i++) {
         particles.push({
           x: Math.random() * width,
           y: Math.random() * height,
-          vx: (Math.random() - 0.5) * 0.45,
-          vy: (Math.random() - 0.5) * 0.45,
-          radius: 1.5,
-          baseOpacity: 0.25 + Math.random() * 0.15,
+          vx: (Math.random() - 0.5) * 0.4,
+          vy: (Math.random() - 0.5) * 0.4,
+          radius: 1.4,
+          baseOpacity: 0.22 + Math.random() * 0.18,
         });
       }
       pulses = [];
@@ -90,11 +91,9 @@ export const AuthCanvasBackground: React.FC = () => {
 
     initParticles();
 
-    // Spawn encryption handshake pulses
     const spawnPulse = () => {
-      if (pulses.length >= MAX_PULSES || particles.length < 2) return;
+      if (document.hidden || prefersReducedMotion || pulses.length >= MAX_PULSES || particles.length < 2) return;
       const i = Math.floor(Math.random() * particles.length);
-      // Find a neighbor
       for (let j = 0; j < particles.length; j++) {
         if (i === j) continue;
         const dx = particles[i].x - particles[j].x;
@@ -112,46 +111,62 @@ export const AuthCanvasBackground: React.FC = () => {
       }
     };
 
-    const pulseInterval = setInterval(spawnPulse, 1200);
+    const pulseInterval = setInterval(spawnPulse, 1300);
 
     const render = (currentTime: number) => {
+      if (document.hidden) {
+        animationFrameId = requestAnimationFrame(render);
+        return;
+      }
       const elapsed = currentTime - lastFrameTime;
 
       if (elapsed >= frameInterval) {
         lastFrameTime = currentTime - (elapsed % frameInterval);
 
-        // Fill Deep Forest dark void background
-        ctx.fillStyle = '#1A312C';
+        // Deep Obsidian / Midnight Navy canvas void (#080D13)
+        ctx.fillStyle = '#080D13';
         ctx.fillRect(0, 0, width, height);
 
-        // Soft ambient radial glows (Jade top-right, Emerald bottom-left)
-        const jadeGlow = ctx.createRadialGradient(
-          width * 0.8,
-          height * 0.2,
+        // Soft ambient radial glows (Mint primary top-right, Azure secondary bottom-left, Violet subtle depth)
+        const mintGlow = ctx.createRadialGradient(
+          width * 0.78,
+          height * 0.22,
           10,
-          width * 0.8,
-          height * 0.2,
-          width * 0.5
+          width * 0.78,
+          height * 0.22,
+          width * 0.52
         );
-        jadeGlow.addColorStop(0, 'rgba(137, 215, 183, 0.18)');
-        jadeGlow.addColorStop(1, 'rgba(26, 49, 44, 0)');
-        ctx.fillStyle = jadeGlow;
+        mintGlow.addColorStop(0, 'rgba(155, 232, 192, 0.14)');
+        mintGlow.addColorStop(1, 'rgba(8, 13, 19, 0)');
+        ctx.fillStyle = mintGlow;
         ctx.fillRect(0, 0, width, height);
 
-        const emeraldGlow = ctx.createRadialGradient(
-          width * 0.2,
-          height * 0.85,
+        const blueGlow = ctx.createRadialGradient(
+          width * 0.18,
+          height * 0.84,
           10,
-          width * 0.2,
-          height * 0.85,
-          width * 0.45
+          width * 0.18,
+          height * 0.84,
+          width * 0.48
         );
-        emeraldGlow.addColorStop(0, 'rgba(66, 132, 117, 0.24)');
-        emeraldGlow.addColorStop(1, 'rgba(26, 49, 44, 0)');
-        ctx.fillStyle = emeraldGlow;
+        blueGlow.addColorStop(0, 'rgba(112, 183, 255, 0.12)');
+        blueGlow.addColorStop(1, 'rgba(8, 13, 19, 0)');
+        ctx.fillStyle = blueGlow;
         ctx.fillRect(0, 0, width, height);
 
-        // Update & Render nodes
+        const violetGlow = ctx.createRadialGradient(
+          width * 0.52,
+          height * 0.65,
+          10,
+          width * 0.52,
+          height * 0.65,
+          width * 0.36
+        );
+        violetGlow.addColorStop(0, 'rgba(182, 156, 255, 0.08)');
+        violetGlow.addColorStop(1, 'rgba(8, 13, 19, 0)');
+        ctx.fillStyle = violetGlow;
+        ctx.fillRect(0, 0, width, height);
+
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
 
@@ -159,28 +174,24 @@ export const AuthCanvasBackground: React.FC = () => {
             p.x += p.vx;
             p.y += p.vy;
 
-            // Bounce on boundaries
             if (p.x < 0 || p.x > width) p.vx *= -1;
             if (p.y < 0 || p.y > height) p.vy *= -1;
 
-            // Mouse repulsion
             const mdx = p.x - mouse.x;
             const mdy = p.y - mouse.y;
             const mDist = Math.hypot(mdx, mdy);
             if (mDist < mouse.radius && mDist > 0) {
               const force = (mouse.radius - mDist) / mouse.radius;
-              p.x += (mdx / mDist) * force * 1.8;
-              p.y += (mdy / mDist) * force * 1.8;
+              p.x += (mdx / mDist) * force * 1.6;
+              p.y += (mdy / mDist) * force * 1.6;
             }
           }
 
-          // Draw node
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 244, 225, ${p.baseOpacity * 0.8})`;
+          ctx.fillStyle = `rgba(244, 247, 250, ${p.baseOpacity * 0.75})`;
           ctx.fill();
 
-          // Connect neighbor vectors
           for (let j = i + 1; j < particles.length; j++) {
             const p2 = particles[j];
             const dx = p.x - p2.x;
@@ -188,18 +199,17 @@ export const AuthCanvasBackground: React.FC = () => {
             const dist = Math.hypot(dx, dy);
 
             if (dist < 130) {
-              const linkOpacity = (1 - dist / 130) * 0.3;
+              const linkOpacity = (1 - dist / 130) * 0.22;
               ctx.beginPath();
               ctx.moveTo(p.x, p.y);
               ctx.lineTo(p2.x, p2.y);
-              ctx.strokeStyle = `rgba(137, 215, 183, ${linkOpacity})`;
+              ctx.strokeStyle = `rgba(155, 232, 192, ${linkOpacity})`;
               ctx.lineWidth = 0.8;
               ctx.stroke();
             }
           }
         }
 
-        // Draw active handshake jade pulses
         if (!prefersReducedMotion) {
           for (let k = pulses.length - 1; k >= 0; k--) {
             const pulse = pulses[k];
@@ -220,25 +230,23 @@ export const AuthCanvasBackground: React.FC = () => {
             const currentX = from.x + (to.x - from.x) * pulse.progress;
             const currentY = from.y + (to.y - from.y) * pulse.progress;
 
-            // Luminous jade trailing line segment
             ctx.beginPath();
             ctx.moveTo(
               from.x + (to.x - from.x) * Math.max(0, pulse.progress - 0.2),
               from.y + (to.y - from.y) * Math.max(0, pulse.progress - 0.2)
             );
             ctx.lineTo(currentX, currentY);
-            ctx.strokeStyle = 'rgba(137, 215, 183, 0.6)';
+            ctx.strokeStyle = 'rgba(155, 232, 192, 0.58)';
             ctx.lineWidth = 1.2;
             ctx.stroke();
 
-            // Jade pulse core
             ctx.beginPath();
-            ctx.arc(currentX, currentY, 2.4, 0, Math.PI * 2);
-            ctx.fillStyle = '#89D7B7';
-            ctx.shadowColor = '#89D7B7';
+            ctx.arc(currentX, currentY, 2.3, 0, Math.PI * 2);
+            ctx.fillStyle = '#9BE8C0';
+            ctx.shadowColor = '#9BE8C0';
             ctx.shadowBlur = 6;
             ctx.fill();
-            ctx.shadowBlur = 0; // reset
+            ctx.shadowBlur = 0;
           }
         }
       }
@@ -258,7 +266,7 @@ export const AuthCanvasBackground: React.FC = () => {
   }, []);
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#1A312C]">
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden bg-[#080D13]">
       <canvas ref={canvasRef} className="w-full h-full block" />
     </div>
   );

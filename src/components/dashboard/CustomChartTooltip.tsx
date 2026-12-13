@@ -40,20 +40,20 @@ export const CustomChartTooltip: React.FC<CustomChartTooltipProps> = ({
   const isDaily = type === 'daily' || ('displayDate' in rawData && 'amount' in rawData && !('income' in rawData));
 
   // Bi-modal styling variables
-  const containerBg = isDark ? 'rgba(16, 34, 30, 0.95)' : 'rgba(255, 255, 255, 0.96)';
-  const borderColor = isDark ? 'rgba(137, 215, 183, 0.3)' : 'rgba(40, 122, 116, 0.22)';
-  const shadow = isDark 
-    ? '0 20px 40px -8px rgba(0, 0, 0, 0.7), 0 0 16px rgba(137, 215, 183, 0.25)' 
-    : '0 8px 24px -4px rgba(40, 122, 116, 0.12), 0 0 14px rgba(174, 238, 211, 0.35)';
-  const labelColor = isDark ? 'rgba(255, 244, 225, 0.7)' : '#55A9A0';
-  const headingColor = isDark ? '#89D7B7' : '#287A74';
-  const textColor = isDark ? '#FFF4E1' : '#143834';
-  const inflowColor = isDark ? '#89D7B7' : '#287A74';
-  const outflowColor = isDark ? '#F87171' : '#D9534F';
+  const containerBg = isDark ? 'rgba(17, 27, 38, 0.95)' : 'rgba(255, 255, 255, 0.96)';
+  const borderColor = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(17, 27, 38, 0.12)';
+  const shadow = isDark
+    ? '0 20px 40px -8px rgba(0, 0, 0, 0.75), 0 0 18px rgba(155, 232, 192, 0.16)'
+    : '0 8px 24px -4px rgba(11, 17, 25, 0.12)';
+  const labelColor = isDark ? '#A6B2BF' : '#475569';
+  const headingColor = isDark ? '#9BE8C0' : '#108A5C';
+  const textColor = isDark ? '#F4F7FA' : '#0B1119';
+  const inflowColor = isDark ? '#9BE8C0' : '#108A5C';
+  const outflowColor = isDark ? '#FF747E' : '#D93E4A';
 
   return (
     <div
-      className="pointer-events-none select-none transition-all duration-150 text-left rounded-xl p-3 shadow-2xl backdrop-blur-md"
+      className="pointer-events-none select-none animate-fadeIn transition-all duration-150 text-left rounded-xl p-3 shadow-2xl backdrop-blur-md"
       style={{
         backgroundColor: containerBg,
         backdropFilter: 'blur(16px)',

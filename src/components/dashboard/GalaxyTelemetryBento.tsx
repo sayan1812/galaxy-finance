@@ -85,26 +85,26 @@ export const GalaxyTelemetryBento: React.FC<GalaxyTelemetryBentoProps> = ({
   const themeVars = useMemo<CSSProperties>(() => {
     if (isDark) {
       return {
-        '--wbg-card-bg': '#10221E',
-        '--wbg-card-border': 'rgba(137, 215, 183, 0.18)',
-        '--wbg-fg': '#FFF4E1',
-        '--wbg-muted': 'rgba(137, 215, 183, 0.72)',
-        '--wbg-icon': '#89D7B7',
-        '--wbg-surface-bg': 'rgba(26, 49, 44, 0.75)',
-        '--wbg-surface-border': 'rgba(137, 215, 183, 0.16)',
-        '--wbg-selected-bg': '#89D7B7',
-        '--wbg-selected-fg': '#0D221E',
+        '--wbg-card-bg': '#111B26',
+        '--wbg-card-border': 'rgba(255, 255, 255, 0.08)',
+        '--wbg-fg': '#F4F7FA',
+        '--wbg-muted': '#A6B2BF',
+        '--wbg-icon': '#9BE8C0',
+        '--wbg-surface-bg': 'rgba(23, 36, 51, 0.85)',
+        '--wbg-surface-border': 'rgba(255, 255, 255, 0.10)',
+        '--wbg-selected-bg': '#9BE8C0',
+        '--wbg-selected-fg': '#080D13',
       } as CSSProperties;
     }
     return {
       '--wbg-card-bg': '#FFFFFF',
-      '--wbg-card-border': 'rgba(40, 122, 116, 0.18)',
-      '--wbg-fg': '#133834',
-      '--wbg-muted': '#3D6660',
-      '--wbg-icon': '#287A74',
-      '--wbg-surface-bg': 'rgba(244, 248, 246, 0.92)',
-      '--wbg-surface-border': 'rgba(40, 122, 116, 0.16)',
-      '--wbg-selected-bg': '#287A74',
+      '--wbg-card-border': 'rgba(17, 27, 38, 0.09)',
+      '--wbg-fg': '#0B1119',
+      '--wbg-muted': '#475569',
+      '--wbg-icon': '#108A5C',
+      '--wbg-surface-bg': 'rgba(244, 247, 250, 0.95)',
+      '--wbg-surface-border': 'rgba(17, 27, 38, 0.10)',
+      '--wbg-selected-bg': '#108A5C',
       '--wbg-selected-fg': '#FFFFFF',
     } as CSSProperties;
   }, [isDark]);

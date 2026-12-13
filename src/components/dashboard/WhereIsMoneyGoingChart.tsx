@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { 
   ResponsiveContainer, 
   BarChart, 
@@ -16,6 +17,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { formatCurrency } from '../../utils/formatters';
 import type { PaymentMethod } from '../../types';
 import { CustomChartTooltip } from './CustomChartTooltip';
+import { FERNLY_EASE_OUT } from '../../utils/motionPresets';
 
 export const WhereIsMoneyGoingChart: React.FC = () => {
   const { transactions, settings } = useTransactions();
@@ -29,21 +31,21 @@ export const WhereIsMoneyGoingChart: React.FC = () => {
     const totalExpense = expenses.reduce((sum, t) => sum + t.amount, 0);
 
     const darkColors: Record<PaymentMethod, string> = {
-      UPI: '#89D7B7',
-      DEBIT_CARD: '#428475',
-      CREDIT_CARD: '#FF8A8A',
-      CASH: '#FFF4E1',
-      BANK_TRANSFER: 'rgba(137, 215, 183, 0.45)',
-      OTHER: 'rgba(255, 244, 225, 0.45)',
+      UPI: '#9BE8C0',
+      DEBIT_CARD: '#70B7FF',
+      CREDIT_CARD: '#FF747E',
+      CASH: '#F0B978',
+      BANK_TRANSFER: '#B69CFF',
+      OTHER: '#718093',
     };
 
     const lightColors: Record<PaymentMethod, string> = {
-      UPI: '#287A74',
-      DEBIT_CARD: '#55A9A0',
-      CREDIT_CARD: '#D9534F',
-      CASH: '#AEEED3',
-      BANK_TRANSFER: 'rgba(40, 122, 116, 0.35)',
-      OTHER: 'rgba(20, 56, 52, 0.35)',
+      UPI: '#108A5C',
+      DEBIT_CARD: '#2B72D6',
+      CREDIT_CARD: '#D93E4A',
+      CASH: '#C97A1E',
+      BANK_TRANSFER: '#7C5CE6',
+      OTHER: '#64748B',
     };
 
     const colorMap = isDark ? darkColors : lightColors;
@@ -78,8 +80,8 @@ export const WhereIsMoneyGoingChart: React.FC = () => {
     return data.reduce((s, d) => s + d.amount, 0);
   }, [data]);
 
-  const tickColor = isDark ? 'rgba(255, 244, 225, 0.72)' : '#55A9A0';
-  const axisColor = isDark ? 'rgba(137, 215, 183, 0.22)' : 'rgba(40, 122, 116, 0.18)';
+  const tickColor = isDark ? '#A6B2BF' : '#475569';
+  const axisColor = isDark ? 'rgba(255, 255, 255, 0.12)' : 'rgba(17, 27, 38, 0.14)';
 
   return (
     <div className="fin-card p-6 sm:p-7 rounded-3xl text-left flex flex-col justify-between">
@@ -136,14 +138,17 @@ export const WhereIsMoneyGoingChart: React.FC = () => {
               </div>
             </div>
 
-            {/* Glowing Bar with hover accent glow */}
+            {/* Glowing Bar with scroll-triggered scaleX draw */}
             <div className="w-full h-2 rounded-full bg-[var(--card-bg)] border border-[var(--card-border)] overflow-hidden p-0.5">
-              <div 
-                className="h-full rounded-full transition-all duration-500"
-                style={{ 
-                  width: `${Math.max(item.amount > 0 ? 3 : 0, item.percentage)}%`,
+              <motion.div
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: Math.max(item.amount > 0 ? 0.03 : 0, item.percentage / 100) }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.72, delay: idx * 0.05, ease: FERNLY_EASE_OUT }}
+                className="h-full w-full origin-left rounded-full"
+                style={{
                   backgroundColor: item.color,
-                  boxShadow: hoveredIndex === idx ? (isDark ? '0 0 10px rgba(137, 215, 183, 0.45)' : '0 0 10px rgba(40, 122, 116, 0.35)') : 'none',
+                  boxShadow: hoveredIndex === idx ? (isDark ? '0 0 10px rgba(155, 232, 192, 0.45)' : '0 0 10px rgba(16, 138, 92, 0.35)') : 'none',
                 }}
               />
             </div>

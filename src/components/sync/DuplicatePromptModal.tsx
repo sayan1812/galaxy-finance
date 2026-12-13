@@ -1,24 +1,37 @@
 import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Check, X, ShieldAlert } from 'lucide-react';
 import { useTransactions } from '../../context/TransactionContext';
 import { formatCurrency } from '../../utils/formatters';
 import { formatDate } from '../../utils/dateUtils';
+import { modalBackdropVariants, modalPanelVariants } from '../../utils/motionPresets';
 import { PaymentMethodBadge } from '../common/PaymentMethodBadge';
 import { CategoryIcon } from '../common/CategoryIcon';
 
 export const DuplicatePromptModal: React.FC = () => {
   const { duplicateCandidate, resolveDuplicateCandidate, settings } = useTransactions();
 
-  if (!duplicateCandidate) return null;
-
-  const { candidate, reason } = duplicateCandidate;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-200">
-      <div 
-        className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border-2 border-amber-500/50 dark:border-amber-500/50 overflow-hidden transform transition-all text-left flex flex-col"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {duplicateCandidate && (() => {
+        const { candidate, reason } = duplicateCandidate;
+        return (
+          <motion.div
+            key="duplicate-prompt-backdrop"
+            variants={modalBackdropVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-xs"
+          >
+            <motion.div
+              variants={modalPanelVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border-2 border-amber-500/50 dark:border-amber-500/50 overflow-hidden text-left flex flex-col"
+              onClick={(e) => e.stopPropagation()}
+            >
         {/* Header Banner */}
         <div className="bg-amber-500/10 dark:bg-amber-500/20 px-6 py-4 border-b border-amber-200 dark:border-amber-900/60 flex items-center gap-3">
           <div className="p-2.5 rounded-2xl bg-amber-500 text-white shadow-md shadow-amber-500/30">
@@ -109,7 +122,10 @@ export const DuplicatePromptModal: React.FC = () => {
             <span>Keep Transaction</span>
           </button>
         </div>
-      </div>
-    </div>
+            </motion.div>
+          </motion.div>
+        );
+      })()}
+    </AnimatePresence>
   );
 };

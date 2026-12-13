@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { X, Building2, Check, ArrowRight, AlertCircle, RefreshCw } from 'lucide-react';
 import { useTransactions } from '../../context/TransactionContext';
 import { formatCurrency } from '../../utils/formatters';
+import { modalBackdropVariants, modalPanelVariants } from '../../utils/motionPresets';
 import type { BankAccount } from '../../types';
 
 interface AdjustBalanceModalProps {
@@ -24,8 +26,6 @@ export const AdjustBalanceModal: React.FC<AdjustBalanceModalProps> = ({
   const [reasonInput, setReasonInput] = useState<string>('Reconciled with statement');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-
-  if (!isOpen) return null;
 
   const numericNewBalance = parseFloat(newBalanceInput);
   const isValidNumber = !isNaN(numericNewBalance) && numericNewBalance >= 0;
@@ -59,11 +59,24 @@ export const AdjustBalanceModal: React.FC<AdjustBalanceModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div 
-        className="relative w-full max-w-md rounded-3xl bg-[#10221E] border border-[#89D7B7]/25 shadow-[0_0_60px_rgba(16,185,129,0.25)] p-6 text-left text-[#FFF4E1] overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          variants={modalBackdropVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          onClick={onClose}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+        >
+          <motion.div 
+            variants={modalPanelVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="relative w-full max-w-md rounded-3xl bg-[#10221E] border border-[#89D7B7]/25 shadow-[0_0_60px_rgba(16,185,129,0.25)] p-6 text-left text-[#FFF4E1] overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
         {/* Subtle Ambient Radial Highlight */}
         <div 
           className="absolute -top-16 -right-16 w-36 h-36 rounded-full blur-3xl opacity-20 pointer-events-none"
@@ -201,8 +214,10 @@ export const AdjustBalanceModal: React.FC<AdjustBalanceModalProps> = ({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
 

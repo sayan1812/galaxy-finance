@@ -76,9 +76,9 @@ export const RecurringPage: React.FC = () => {
         <div>
           <RiseTitle
             text="Recurring Financial Transactions"
-            className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight"
+            className="font-display text-xl sm:text-2xl font-bold text-[var(--text-headings)] tracking-tight"
           />
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-[var(--text-secondary)]">
             Automate monthly salary, flat rent, subscriptions (Netflix, Prime), and utility bills
           </p>
         </div>
@@ -145,7 +145,7 @@ export const RecurringPage: React.FC = () => {
 
       {/* List of Recurring Items */}
       <div className="space-y-3">
-        <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-1">
+        <h3 className="text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider px-1">
           Active Schedules ({recurring.length})
         </h3>
 
@@ -161,19 +161,19 @@ export const RecurringPage: React.FC = () => {
             ))}
           </div>
         ) : (
-          <div className="p-12 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 space-y-3">
-            <div className="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+          <div className="p-12 text-center fin-card rounded-3xl space-y-3">
+            <div className="w-16 h-16 rounded-2xl bg-[var(--row-hover-bg)] border border-[var(--card-border)] text-[var(--accent-primary)] flex items-center justify-center mx-auto">
               <RotateCcw size={32} />
             </div>
-            <h3 className="text-base font-bold text-slate-800 dark:text-white">
+            <h3 className="text-base font-bold text-[var(--text-headings)]">
               No Recurring Transactions Configured
             </h3>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            <p className="text-xs text-[var(--text-secondary)] max-w-sm mx-auto">
               Add recurring entries like monthly rent, subscriptions, or salaries so you never miss logging them.
             </p>
             <button
               onClick={handleAddNew}
-              className="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs shadow-md shadow-indigo-600/20 cursor-pointer"
+              className="btn-primary px-4 py-2 rounded-xl text-xs cursor-pointer"
             >
               Add First Recurring Item
             </button>

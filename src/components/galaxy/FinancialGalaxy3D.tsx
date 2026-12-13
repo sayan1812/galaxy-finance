@@ -72,6 +72,8 @@ export const FinancialGalaxy3D: React.FC<FinancialGalaxy3DProps> = ({
   const backlightRef = useRef<THREE.DirectionalLight | null>(null);
   const coreLightRef = useRef<THREE.PointLight | null>(null);
   const starsMeshRef = useRef<THREE.Points | null>(null);
+  const isRotatingRef = useRef<boolean>(true);
+  const isVisibleRef = useRef<boolean>(true);
   const interactiveObjectsRef = useRef<THREE.Mesh[]>([]);
   const animFrameIdRef = useRef<number | null>(null);
 
@@ -127,7 +129,7 @@ export const FinancialGalaxy3D: React.FC<FinancialGalaxy3DProps> = ({
 
     // 1. Scene with theme-adaptive background
     const scene = new THREE.Scene();
-    const initBgColor = isLight ? 0xF4F8F6 : 0x10221E;
+    const initBgColor = isLight ? 0xF4F7FA : 0x080D13;
     scene.background = new THREE.Color(initBgColor);
     sceneRef.current = scene;
 
@@ -182,8 +184,8 @@ export const FinancialGalaxy3D: React.FC<FinancialGalaxy3DProps> = ({
     scene.add(coreLight);
     coreLightRef.current = coreLight;
 
-    // 5. Subtle Star Dust / Emerald Starfield Particles
-    const starCount = 350;
+    // 5. Subtle Star Dust / Mint Starfield Particles (capped on mobile for performance)
+    const starCount = isMobile ? 140 : 320;
     const starGeo = new THREE.BufferGeometry();
     const starPositions = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount * 3; i += 3) {
@@ -193,7 +195,7 @@ export const FinancialGalaxy3D: React.FC<FinancialGalaxy3DProps> = ({
     }
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
     const starMat = new THREE.PointsMaterial({
-      color: new THREE.Color(isLight ? 0x287A74 : 0x89D7B7),
+      color: new THREE.Color(isLight ? 0x108A5C : 0x9BE8C0),
       size: isLight ? 0.75 : 0.9,
       transparent: true,
       opacity: isLight ? 0.4 : 0.65,
@@ -236,7 +238,7 @@ export const FinancialGalaxy3D: React.FC<FinancialGalaxy3DProps> = ({
   // Dynamic Theme Adaptations for Background, Lights & Star Dust
   useEffect(() => {
     const isLightMode = theme === 'light';
-    const targetBg = isLightMode ? 0xF4F8F6 : 0x10221E;
+    const targetBg = isLightMode ? 0xF4F7FA : 0x080D13;
 
     if (sceneRef.current) {
       sceneRef.current.background = new THREE.Color(targetBg);
@@ -245,20 +247,20 @@ export const FinancialGalaxy3D: React.FC<FinancialGalaxy3DProps> = ({
       rendererRef.current.setClearColor(new THREE.Color(targetBg), 1);
     }
     if (ambientLightRef.current) {
-      ambientLightRef.current.color.set(isLightMode ? 0xF0FDF4 : 0x89D7B7);
-      ambientLightRef.current.intensity = isLightMode ? 0.9 : 0.45;
+      ambientLightRef.current.color.set(isLightMode ? 0xF0FDF4 : 0x9BE8C0);
+      ambientLightRef.current.intensity = isLightMode ? 0.9 : 0.48;
     }
     if (backlightRef.current) {
-      backlightRef.current.color.set(isLightMode ? 0x287A74 : 0x428475);
-      backlightRef.current.intensity = isLightMode ? 1.4 : 1.2;
+      backlightRef.current.color.set(isLightMode ? 0x108A5C : 0x70B7FF);
+      backlightRef.current.intensity = isLightMode ? 1.4 : 1.15;
     }
     if (coreLightRef.current) {
-      coreLightRef.current.color.set(isLightMode ? 0x287A74 : 0xFFF4E1);
+      coreLightRef.current.color.set(isLightMode ? 0x108A5C : 0xF4F7FA);
       coreLightRef.current.intensity = isLightMode ? 1.8 : 2.8;
     }
     if (starsMeshRef.current) {
       const mat = starsMeshRef.current.material as THREE.PointsMaterial;
-      mat.color.set(isLightMode ? 0x287A74 : 0x89D7B7);
+      mat.color.set(isLightMode ? 0x108A5C : 0x9BE8C0);
       mat.opacity = isLightMode ? 0.4 : 0.65;
     }
   }, [theme]);
@@ -489,31 +491,51 @@ export const FinancialGalaxy3D: React.FC<FinancialGalaxy3DProps> = ({
     }
   }, [galaxyMode, bankStatsList, cashBalance, netAvailableMoney, monthExpense, categoryStats, theme]);
 
-  // Animation Loop (GPU Friendly)
+  // Animation Loop (GPU Friendly + Pause When Off-screen or Tab Hidden)
   useEffect(() => {
+    isRotatingRef.current = isRotating;
+  }, [isRotating]);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisibleRef.current = entry.isIntersecting;
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+
     let lastTime = performance.now();
 
     const animate = (now: number = performance.now()) => {
       animFrameIdRef.current = requestAnimationFrame(animate);
+      if (document.hidden || !isVisibleRef.current) {
+        lastTime = now;
+        return;
+      }
+
       const delta = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
 
       // Rotate Sun Core
-      if (sunMeshRef.current) {
+      if (sunMeshRef.current && !settings.reduceMotion) {
         sunMeshRef.current.rotation.y += 0.005;
       }
-      if (coronaMeshRef.current) {
+      if (coronaMeshRef.current && !settings.reduceMotion) {
         coronaMeshRef.current.rotation.y -= 0.004;
         coronaMeshRef.current.rotation.x += 0.002;
       }
 
       // Slowly rotate star particles
-      if (starsMeshRef.current && isRotating && !settings.reduceMotion) {
+      if (starsMeshRef.current && isRotatingRef.current && !settings.reduceMotion) {
         starsMeshRef.current.rotation.y += 0.0003;
       }
 
       // Rotate Orbit Pivots if motion is active
-      if (isRotating && !settings.reduceMotion && planetsGroupRef.current) {
+      if (isRotatingRef.current && !settings.reduceMotion && planetsGroupRef.current) {
         planetsGroupRef.current.children.forEach((child) => {
           if (child instanceof THREE.Group && child.userData.speed) {
             child.userData.currentAngle += child.userData.speed * (delta * 60);
@@ -531,9 +553,10 @@ export const FinancialGalaxy3D: React.FC<FinancialGalaxy3DProps> = ({
     animFrameIdRef.current = requestAnimationFrame(animate);
 
     return () => {
+      observer.disconnect();
       if (animFrameIdRef.current) cancelAnimationFrame(animFrameIdRef.current);
     };
-  }, [isRotating, settings.reduceMotion]);
+  }, [settings.reduceMotion]);
 
   // Camera Orbit Controls & Raycasting Handlers
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -654,8 +677,8 @@ export const FinancialGalaxy3D: React.FC<FinancialGalaxy3DProps> = ({
       ref={containerRef}
       className={`relative w-full h-[400px] sm:h-[480px] lg:h-[540px] rounded-3xl overflow-hidden border shadow-md backdrop-blur-xl group select-none touch-none transition-colors duration-300 ${
         isLight
-          ? 'bg-[#F4F8F6] border-[#287A74]/20'
-          : 'bg-[#10221E] border-[var(--card-border)]'
+          ? 'bg-[#F4F7FA] border-[var(--card-border)]'
+          : 'bg-[#080D13] border-[var(--card-border)]'
       }`}
       style={{ touchAction: 'none' }}
     >
@@ -677,8 +700,8 @@ export const FinancialGalaxy3D: React.FC<FinancialGalaxy3DProps> = ({
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar w-full sm:w-auto pointer-events-auto">
           <div className={`relative isolate flex items-center p-1 rounded-2xl backdrop-blur-md shadow-sm shrink-0 transition-colors ${
             isLight
-              ? 'bg-white/90 border border-[#287A74]/20'
-              : 'bg-[#1A312C]/90 border border-[#89D7B7]/20'
+              ? 'bg-white/92 border border-[var(--card-border)]'
+              : 'bg-[#111B26]/90 border border-white/10'
           }`}>
             <button
               onClick={() => setGalaxyMode('accounts')}
@@ -725,8 +748,8 @@ export const FinancialGalaxy3D: React.FC<FinancialGalaxy3DProps> = ({
           {/* Live Orbit Status Pill */}
           <div className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-mono font-semibold backdrop-blur-md shrink-0 transition-colors ${
             isLight
-              ? 'bg-white/90 border border-[#287A74]/20 text-[#133834]'
-              : 'bg-[#1A312C]/90 border border-[#89D7B7]/20 text-[var(--text-secondary)]'
+              ? 'bg-white/92 border border-[var(--card-border)] text-[var(--text-primary)]'
+              : 'bg-[#111B26]/90 border border-white/10 text-[var(--text-secondary)]'
           }`}>
             <span className={`w-2 h-2 rounded-full ${isRotating && !settings?.reduceMotion ? 'bg-[var(--accent-primary)] animate-ping' : 'bg-[var(--divider)]'}`} />
             <span>{isRotating && !settings?.reduceMotion ? 'Orbital Motion' : 'Stationary'}</span>
@@ -736,8 +759,8 @@ export const FinancialGalaxy3D: React.FC<FinancialGalaxy3DProps> = ({
         {/* Floating Glassmorphic Camera Controls Pill */}
         <div className={`flex items-center gap-1.5 p-1 rounded-2xl backdrop-blur-md shadow-sm pointer-events-auto self-end sm:self-auto shrink-0 transition-colors ${
           isLight
-            ? 'bg-white/90 text-[#133834] border border-[#287A74]/20'
-            : 'bg-[#1A312C]/90 text-[#FFF4E1] border border-[#89D7B7]/20'
+            ? 'bg-white/92 text-[var(--text-primary)] border border-[var(--card-border)]'
+            : 'bg-[#111B26]/90 text-[#F4F7FA] border border-white/10'
         }`}>
           <button
             onClick={() => setIsRotating(!isRotating)}
@@ -782,8 +805,8 @@ export const FinancialGalaxy3D: React.FC<FinancialGalaxy3DProps> = ({
       <div className="absolute top-16 left-1/2 -translate-x-1/2 pointer-events-none text-center hidden md:block">
         <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-widest shadow-xs ${
           isLight
-            ? 'bg-white/90 border border-[#287A74]/20 text-[#133834]'
-            : 'bg-[#1A312C]/90 border border-[#89D7B7]/20 text-[var(--text-secondary)]'
+            ? 'bg-white/92 border border-[var(--card-border)] text-[var(--text-primary)]'
+            : 'bg-[#111B26]/90 border border-white/10 text-[var(--text-secondary)]'
         }`}>
           <Sparkles size={11} className="text-[var(--accent-primary)]" />
           <span>Fintech Galaxy Orbital Matrix</span>
@@ -795,8 +818,8 @@ export const FinancialGalaxy3D: React.FC<FinancialGalaxy3DProps> = ({
         <div 
           className={`absolute z-20 pointer-events-none transition-all duration-75 p-3.5 rounded-2xl shadow-xl backdrop-blur-xl text-left min-w-[190px] animate-in fade-in zoom-in-95 ${
             isLight
-              ? 'bg-white/95 border border-[#287A74]/25 text-[#133834] shadow-[#287A74]/15'
-              : 'bg-[#10221E]/95 border border-[#89D7B7]/20 text-[#FFF4E1] shadow-black/40'
+              ? 'bg-white/95 border border-[var(--card-border)] text-[var(--text-primary)]'
+              : 'bg-[#111B26]/95 border border-white/12 text-[#F4F7FA] shadow-black/50'
           }`}
           style={{
             left: Math.min(window.innerWidth - 220, Math.max(16, mousePos.x + 14)),
@@ -845,8 +868,8 @@ export const FinancialGalaxy3D: React.FC<FinancialGalaxy3DProps> = ({
       {/* Bottom Center: Quick Nav Hint */}
       <div className={`absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 px-3 py-1.5 rounded-full backdrop-blur-md text-[11px] ${
         isLight
-          ? 'bg-white/90 border border-[#287A74]/20 text-[#133834]'
-          : 'bg-[#1A312C]/90 border border-[#89D7B7]/20 text-[var(--text-secondary)]'
+          ? 'bg-white/92 border border-[var(--card-border)] text-[var(--text-primary)]'
+          : 'bg-[#111B26]/90 border border-white/10 text-[var(--text-secondary)]'
       }`}>
         <Info size={12} className="text-[var(--accent-primary)]" />
         <span className="hidden sm:inline">Drag to rotate • Scroll to zoom • Click planet for telemetry</span>

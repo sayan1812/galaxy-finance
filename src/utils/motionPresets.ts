@@ -15,6 +15,31 @@ export const FERNLY_EASE_P4 = [0.16, 1, 0.3, 1] as const;
 export const FERNLY_EASE_IN = [0.4, 0, 1, 1] as const;
 export const FERNLY_EASE_INOUT = [0.65, 0, 0.35, 1] as const;
 
+// Studio Finity disciplined timing tokens
+export const FINITY_TIMINGS = {
+  micro: { duration: 0.16, ease: SMOOTH_EASE },
+  button: { duration: 0.2, ease: SMOOTH_EASE },
+  card: { duration: 0.28, ease: SMOOTH_EASE },
+  modal: { duration: 0.28, ease: FERNLY_EASE_P4 },
+  page: { duration: 0.42, ease: SMOOTH_EASE },
+} as const;
+
+export const dropdownMenuVariants: Variants = {
+  hidden: { opacity: 0, y: -6, scale: 0.96 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.2, ease: FERNLY_EASE_P4 },
+  },
+  exit: {
+    opacity: 0,
+    y: -4,
+    scale: 0.97,
+    transition: { duration: 0.14, ease: FERNLY_EASE_IN },
+  },
+};
+
 export const viewVariants: Variants = {
   hidden: {},
   show: {

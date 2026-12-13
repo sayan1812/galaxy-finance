@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { GALAXY_SPRING } from '../../utils/motionPresets';
+import { GALAXY_SPRING, SMOOTH_EASE } from '../../utils/motionPresets';
 import {
   ResponsiveContainer,
   PieChart,
@@ -419,8 +419,13 @@ export const ExpenseCategoryChart: React.FC<ExpenseCategoryChartProps> = ({
               const isHovered = activeIndex === idx;
 
               return (
-                <div
+                <motion.div
                   key={item.category}
+                  layout
+                  initial={{ opacity: 0, x: -8 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.32, delay: idx * 0.03, ease: SMOOTH_EASE }}
                   onMouseEnter={() => setActiveIndex(idx)}
                   onMouseLeave={() => setActiveIndex(null)}
                   className={`flex items-center justify-between py-2.5 px-3 border-b border-emerald-900/20 hover:bg-emerald-500/5 transition-colors cursor-pointer rounded-xl ${
@@ -448,7 +453,7 @@ export const ExpenseCategoryChart: React.FC<ExpenseCategoryChartProps> = ({
                   <span className="text-sm font-bold text-[var(--text-headings)] dark:text-[#89D7B7] font-mono shrink-0 ml-3">
                     {formatCurrency(item.amount, settings?.currency)}
                   </span>
-                </div>
+                </motion.div>
               );
             })}
           </div>

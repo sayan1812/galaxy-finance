@@ -1,24 +1,75 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <!-- App Icons & PWA Headers -->
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
-    <link rel="manifest" href="/manifest.json?v=2" />
-    <link rel="alternate" type="application/manifest+json" href="/manifest.webmanifest?v=2" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=3" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="/manifest.json?v=3" />
+    <link rel="alternate" type="application/manifest+json" href="/manifest.webmanifest?v=3" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Galaxy Finance" />
+    <meta name="apple-mobile-web-app-title" content="RupeeWise Finance" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#10221E" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <meta name="description" content="Galaxy Finance — Emerald Wealth System. Your Wealth • In Orbit — Precision Financial Telemetry." />
+    <meta name="theme-color" content="#080D13" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <!-- Primary SEO Metadata -->
+    <title>RupeeWise Finance — Your Money. Your Control.</title>
+    <meta name="description" content="Take control of your finances with RupeeWise. Explore smarter money management, financial insights, and an intuitive experience designed to help you understand your money." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://rupeewisefinance.netlify.app/" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="RupeeWise Finance — Your Money. Your Control." />
+    <meta property="og:description" content="Make smarter financial decisions with RupeeWise. Experience a more intelligent, visual, and intuitive way to understand your money." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://rupeewisefinance.netlify.app/" />
+    <meta property="og:site_name" content="RupeeWise Finance" />
+    <meta property="og:image" content="https://rupeewisefinance.netlify.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="RupeeWise Finance — Premium dark fintech visual identity." />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="RupeeWise Finance — Your Money. Your Control." />
+    <meta name="twitter:description" content="A smarter, more visual way to understand and manage your money." />
+    <meta name="twitter:image" content="https://rupeewisefinance.netlify.app/og-image.png" />
+
+    <!-- Typography: Space Grotesk (Headings), Inter (Body), JetBrains Mono (Numbers) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "RupeeWise Finance",
+        "url": "https://rupeewisefinance.netlify.app/",
+        "description": "Take control of your finances with RupeeWise. Explore smarter money management, financial insights, and an intuitive experience designed to help you understand your money.",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web",
+        "image": "https://rupeewisefinance.netlify.app/og-image.png"
+      }
+    </script>
+
     <script>
+      // Prevent flash of unstyled theme before React mounts (dark default)
+      (function () {
+        try {
+          var saved = localStorage.getItem('rupeewise_theme_mode');
+          var theme = saved === 'light' || saved === 'dark' || saved === 'galaxy' ? saved : 'dark';
+          var root = document.documentElement;
+          root.classList.remove('light', 'dark', 'galaxy');
+          if (theme === 'dark' || theme === 'galaxy') root.classList.add('dark');
+          root.classList.add(theme);
+          root.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
       // Cache the install prompt immediately in the global window object
       window.deferredInstallPrompt = null;
       window.addEventListener('beforeinstallprompt', (e) => {
@@ -27,9 +78,8 @@
         window.dispatchEvent(new Event('pwa-prompt-ready'));
       });
     </script>
-    <title>Galaxy Finance — Cosmic Wealth Tracking & Bank Vaults</title>
   </head>
-  <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 antialiased selection:bg-emerald-500 selection:text-white">
+  <body class="bg-[#080D13] text-[#F4F7FA] antialiased selection:bg-[#9BE8C0] selection:text-[#080D13]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

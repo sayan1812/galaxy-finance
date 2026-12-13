@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { Header } from './components/layout/Header';
 import { DesktopSidebar } from './components/layout/DesktopSidebar';
 import { MobileDrawer } from './components/layout/MobileDrawer';
+import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { MobileInstallBanner } from './components/common/MobileInstallBanner';
 import { CosmicBackground } from './components/galaxy/CosmicBackground';
 import { TransactionFormModal } from './components/transactions/TransactionFormModal';
@@ -113,7 +114,7 @@ const MainLayout: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen text-slate-900 flex font-sans selection:bg-cyan-500 selection:text-white overflow-x-hidden">
+    <div className="relative min-h-screen text-[var(--text-primary)] flex font-sans selection:bg-[var(--accent-primary)] selection:text-[var(--accent-contrast)] overflow-x-hidden">
       {/* Dynamic Cosmic Starfield & Nebula Background */}
       <CosmicBackground />
 
@@ -121,7 +122,7 @@ const MainLayout: React.FC = () => {
       <DesktopSidebar currentTab={currentTab} setCurrentTab={setCurrentTab} />
 
       {/* Main Content Area */}
-      <div className="relative z-10 flex-1 flex flex-col min-w-0 pb-8">
+      <div className="relative z-10 flex-1 flex flex-col min-w-0 pb-24 lg:pb-8">
         {/* Top Header */}
         <Header 
           currentTab={currentTab} 
@@ -175,13 +176,14 @@ const MainLayout: React.FC = () => {
         </main>
       </div>
 
-      {/* Mobile Slide-Out Drawer Navigation */}
+      {/* Mobile Slide-Out Drawer & Bottom Navigation */}
       <MobileDrawer 
         isOpen={isMobileDrawerOpen} 
         onClose={() => setIsMobileDrawerOpen(false)} 
         currentTab={currentTab} 
         setCurrentTab={setCurrentTab} 
       />
+      <MobileBottomNav currentTab={currentTab} setCurrentTab={setCurrentTab} />
 
       {/* Global Modals & Micro-Interactions */}
       <TransactionFormModal />
@@ -245,12 +247,12 @@ const AppGate: React.FC = () => {
           <div className="w-20 h-20 rounded-full border-2 border-[var(--card-border)] border-t-[var(--accent-primary)] animate-spin absolute" />
           <img
             src={logoImg}
-            alt="Galaxy Finance"
-            className="w-12 h-12 object-contain drop-shadow-[0_0_15px_rgba(56,189,248,0.6)] animate-pulse"
+            alt="RupeeWise Finance"
+            className="w-12 h-12 object-contain drop-shadow-[0_0_15px_rgba(155,232,192,0.45)] animate-pulse"
           />
         </div>
-        <div className="text-base font-bold text-[#FFF4E1]">Galaxy Finance</div>
-        <div className="mt-1 font-mono text-xs uppercase tracking-widest text-[#89D7B7] animate-pulse">
+        <div className="font-display text-base font-bold text-[var(--text-headings)]">RupeeWise Finance</div>
+        <div className="mt-1 font-mono text-xs uppercase tracking-widest text-[var(--accent-primary)] animate-pulse">
           Restoring Financial Telemetry...
         </div>
       </div>

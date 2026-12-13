@@ -38,6 +38,7 @@ export const CommandCenterSummary: React.FC = () => {
     <div className="relative p-6 sm:p-7 rounded-3xl fin-card bg-[var(--card-bg)] border border-[var(--card-border)] shadow-xl backdrop-blur-xl text-left text-[var(--text-primary)] overflow-hidden">
       {/* Background Subtle Mesh Flare */}
       <div 
+        data-parallax-orb
         className="absolute top-0 right-0 w-96 h-96 rounded-full blur-3xl pointer-events-none opacity-20"
         style={{
           background: 'radial-gradient(circle, var(--accent-glow) 0%, transparent 70%)',
@@ -73,9 +74,9 @@ export const CommandCenterSummary: React.FC = () => {
       </div>
 
       {/* Top 6 Core Telemetry Counters */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 my-5">
+      <div data-scroll-grid className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 my-5">
         {/* Net Available */}
-        <div className="p-4 rounded-2xl bg-[var(--bg-subsurface)] border border-[var(--card-border)] shadow-xs">
+        <div data-scroll-item className="p-4 rounded-2xl bg-[var(--bg-subsurface)] border border-[var(--card-border)] shadow-xs transition-transform duration-200 hover:-translate-y-0.5">
           <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--accent-primary)] block mb-1 font-mono">
             Net Available
           </span>
@@ -92,7 +93,7 @@ export const CommandCenterSummary: React.FC = () => {
         </div>
 
         {/* Total Banks */}
-        <div className="p-4 rounded-2xl bg-[var(--bg-subsurface)] border border-[var(--card-border)] shadow-xs">
+        <div data-scroll-item className="p-4 rounded-2xl bg-[var(--bg-subsurface)] border border-[var(--card-border)] shadow-xs transition-transform duration-200 hover:-translate-y-0.5">
           <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--text-secondary)] block mb-1 font-mono">
             Total Banks
           </span>
@@ -106,7 +107,7 @@ export const CommandCenterSummary: React.FC = () => {
         </div>
 
         {/* Total Bank Balance */}
-        <div className="p-4 rounded-2xl bg-[var(--bg-subsurface)] border border-[var(--card-border)] shadow-xs">
+        <div data-scroll-item className="p-4 rounded-2xl bg-[var(--bg-subsurface)] border border-[var(--card-border)] shadow-xs transition-transform duration-200 hover:-translate-y-0.5">
           <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--text-secondary)] block mb-1 font-mono">
             Bank Balances
           </span>
@@ -123,7 +124,7 @@ export const CommandCenterSummary: React.FC = () => {
         </div>
 
         {/* Cash Available */}
-        <div className="p-4 rounded-2xl bg-[var(--bg-subsurface)] border border-[var(--card-border)] shadow-xs">
+        <div data-scroll-item className="p-4 rounded-2xl bg-[var(--bg-subsurface)] border border-[var(--card-border)] shadow-xs transition-transform duration-200 hover:-translate-y-0.5">
           <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--text-secondary)] block mb-1 font-mono">
             Cash Wallet
           </span>
@@ -143,7 +144,7 @@ export const CommandCenterSummary: React.FC = () => {
         </div>
 
         {/* Total Expense */}
-        <div className="p-4 rounded-2xl bg-[var(--bg-subsurface)] border border-[var(--card-border)] shadow-xs">
+        <div data-scroll-item className="p-4 rounded-2xl bg-[var(--bg-subsurface)] border border-[var(--card-border)] shadow-xs transition-transform duration-200 hover:-translate-y-0.5">
           <span className="text-[10px] uppercase font-bold tracking-wider text-rose-500 block mb-1 font-mono flex items-center gap-1">
             <TrendingDown size={11} /> Total Outflow
           </span>
@@ -160,7 +161,7 @@ export const CommandCenterSummary: React.FC = () => {
         </div>
 
         {/* Total Income */}
-        <div className="p-4 rounded-2xl bg-[var(--bg-subsurface)] border border-[var(--card-border)] shadow-xs">
+        <div data-scroll-item className="p-4 rounded-2xl bg-[var(--bg-subsurface)] border border-[var(--card-border)] shadow-xs transition-transform duration-200 hover:-translate-y-0.5">
           <span className="text-[10px] uppercase font-bold tracking-wider text-emerald-500 block mb-1 font-mono flex items-center gap-1">
             <TrendingUp size={11} /> Total Inflow
           </span>

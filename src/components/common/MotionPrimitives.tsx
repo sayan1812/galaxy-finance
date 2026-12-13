@@ -150,16 +150,18 @@ export const AnimatedProgressBar: React.FC<AnimatedProgressBarProps> = ({
   percent,
   barClassName = 'bg-emerald-500',
   trackClassName = 'h-2.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden',
-  delay = 0.12,
+  delay = 0.1,
 }) => {
+  const reduce = useReducedMotion();
   const clamped = Math.max(0, Math.min(100, percent)) / 100;
 
   return (
     <div className={trackClassName}>
       <motion.div
-        initial={{ scaleX: 0 }}
-        animate={{ scaleX: clamped }}
-        transition={{ duration: 0.85, ease: FERNLY_EASE_OUT, delay }}
+        initial={reduce ? { scaleX: clamped } : { scaleX: 0 }}
+        whileInView={{ scaleX: clamped }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: reduce ? 0 : 0.78, ease: FERNLY_EASE_OUT, delay: reduce ? 0 : delay }}
         className={`h-full w-full origin-left rounded-full ${barClassName}`}
       />
     </div>

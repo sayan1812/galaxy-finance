@@ -269,25 +269,25 @@ export const ReportsPage: React.FC = () => {
 
       {/* Tab 2: Daily Breakdown Table */}
       {reportTab === 'daily' && (
-        <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4">
+        <div className="p-5 rounded-3xl fin-card space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-bold text-base text-slate-900 dark:text-white">
+              <h3 className="font-bold text-base text-[var(--text-headings)]">
                 Daily Income, Expense & Net Balance
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[var(--text-secondary)]">
                 Breakdown of daily net cashflow for the selected period
               </p>
             </div>
-            <span className="text-xs font-semibold text-slate-400">
+            <span className="text-xs font-semibold font-mono text-[var(--text-muted)]">
               {dailyBreakdown.length} active days
             </span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-xs text-[var(--text-primary)]">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 uppercase font-semibold">
+                <tr className="border-b border-[var(--divider)] text-[var(--text-muted)] uppercase font-semibold">
                   <th className="pb-3 pl-2">Date</th>
                   <th className="pb-3">Transactions</th>
                   <th className="pb-3 text-right">Income</th>
@@ -295,19 +295,19 @@ export const ReportsPage: React.FC = () => {
                   <th className="pb-3 text-right pr-2">Net Balance</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
+              <tbody className="divide-y divide-[var(--divider)] font-medium">
                 {dailyBreakdown.map((row) => (
-                  <tr key={row.date} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-                    <td className="py-3 pl-2 font-bold text-slate-900 dark:text-white">
+                  <tr key={row.date} className="hover:bg-[var(--row-hover-bg)] transition">
+                    <td className="py-3 pl-2 font-bold text-[var(--text-headings)]">
                       {formatDate(row.date)}
                     </td>
-                    <td className="py-3 text-slate-500">
+                    <td className="py-3 text-[var(--text-secondary)]">
                       {row.txCount} item{row.txCount === 1 ? '' : 's'}
                     </td>
-                    <td className="py-3 text-right font-bold text-emerald-600 dark:text-emerald-400">
+                    <td className="py-3 text-right font-bold font-mono tabular-nums text-emerald-500 dark:text-[var(--accent-primary)]">
                       {row.income > 0 ? formatCurrency(row.income, settings.currency) : '-'}
                     </td>
-                    <td className="py-3 text-right font-bold text-rose-600 dark:text-rose-400">
+                    <td className="py-3 text-right font-bold font-mono tabular-nums text-rose-500 dark:text-[var(--accent-outflow)]">
                       {row.expense > 0 ? formatCurrency(row.expense, settings.currency) : '-'}
                     </td>
                     <td className="py-3 text-right pr-2">
@@ -327,24 +327,24 @@ export const ReportsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Tab 3: Yearly Month-by-Month Table (Section 8 Requirement) */}
+      {/* Tab 3: Yearly Month-by-Month Table */}
       {reportTab === 'yearly' && (
-        <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4">
+        <div className="p-5 rounded-3xl fin-card space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-bold text-base text-slate-900 dark:text-white">
+              <h3 className="font-bold text-base text-[var(--text-headings)]">
                 Yearly Month-by-Month Statement ({new Date().getFullYear()})
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[var(--text-secondary)]">
                 12-month calendar comparison of income, expenses, and savings
               </p>
             </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-xs text-[var(--text-primary)]">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 uppercase font-semibold">
+                <tr className="border-b border-[var(--divider)] text-[var(--text-muted)] uppercase font-semibold">
                   <th className="pb-3 pl-2">Month</th>
                   <th className="pb-3">Count</th>
                   <th className="pb-3 text-right">Total Income</th>
@@ -352,25 +352,25 @@ export const ReportsPage: React.FC = () => {
                   <th className="pb-3 text-right pr-2">Net Savings</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
+              <tbody className="divide-y divide-[var(--divider)] font-medium">
                 {yearlyBreakdown.map((row) => (
-                  <tr key={row.month} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-                    <td className="py-3 pl-2 font-bold text-slate-900 dark:text-white">
+                  <tr key={row.month} className="hover:bg-[var(--row-hover-bg)] transition">
+                    <td className="py-3 pl-2 font-bold text-[var(--text-headings)]">
                       {row.month}
                     </td>
-                    <td className="py-3 text-slate-500">
+                    <td className="py-3 text-[var(--text-secondary)]">
                       {row.count} records
                     </td>
-                    <td className="py-3 text-right font-bold text-emerald-600 dark:text-emerald-400">
+                    <td className="py-3 text-right font-bold font-mono tabular-nums text-emerald-500 dark:text-[var(--accent-primary)]">
                       {row.income > 0 ? formatCurrency(row.income, settings.currency) : '-'}
                     </td>
-                    <td className="py-3 text-right font-bold text-rose-600 dark:text-rose-400">
+                    <td className="py-3 text-right font-bold font-mono tabular-nums text-rose-500 dark:text-[var(--accent-outflow)]">
                       {row.expense > 0 ? formatCurrency(row.expense, settings.currency) : '-'}
                     </td>
-                    <td className="py-3 text-right pr-2">
+                    <td className="py-3 text-right pr-2 font-mono tabular-nums">
                       <span
                         className={`font-black ${
-                          row.net >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+                          row.net >= 0 ? 'text-emerald-500 dark:text-[var(--accent-primary)]' : 'text-rose-500 dark:text-[var(--accent-outflow)]'
                         }`}
                       >
                         {formatCurrency(row.net, settings.currency)}
@@ -400,20 +400,20 @@ export const ReportsPage: React.FC = () => {
 
       {/* Tab 5: Itemized Statement */}
       {reportTab === 'items' && (
-        <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-xs">
+        <div className="fin-card rounded-3xl p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold text-base text-slate-900 dark:text-white">
+            <h3 className="font-bold text-base text-[var(--text-headings)]">
               Itemized Financial Records
             </h3>
-            <span className="text-xs text-slate-400">
+            <span className="text-xs font-mono text-[var(--text-muted)]">
               {reportTransactions.length} items in period
             </span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-xs text-[var(--text-primary)]">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400 uppercase font-semibold">
+                <tr className="border-b border-[var(--divider)] text-[var(--text-muted)] uppercase font-semibold">
                   <th className="pb-3 pl-1">Date & Time</th>
                   <th className="pb-3">Source</th>
                   <th className="pb-3">Category</th>
@@ -423,11 +423,11 @@ export const ReportsPage: React.FC = () => {
                   <th className="pb-3 text-right pr-2">Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-medium">
+              <tbody className="divide-y divide-[var(--divider)] font-medium">
                 {reportTransactions.map((t: Transaction) => {
                   const isIncome = t.type === 'INCOME';
                   return (
-                    <tr key={t.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                    <tr key={t.id} className="hover:bg-[var(--row-hover-bg)] transition">
                       <td className="py-3 pl-1 text-slate-500 whitespace-nowrap">
                         <div className="font-semibold text-slate-800 dark:text-slate-200">{formatDate(t.date)}</div>
                         <div className="text-[10px] text-slate-400">{t.time || formatTime(t.date)}</div>

@@ -112,11 +112,11 @@ export const CalendarPage: React.FC = () => {
       {/* Page Title & Navigation Bar */}
       <motion.div variants={fadeUpItem} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
-            <CalendarIcon className="text-emerald-600 dark:text-emerald-400" size={26} />
+          <h1 className="font-display text-2xl font-bold text-[var(--text-headings)] tracking-tight flex items-center gap-2.5">
+            <CalendarIcon className="text-[var(--accent-primary)]" size={24} />
             <RiseTitle as="span" text="Financial Calendar" />
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-[var(--text-secondary)] mt-1">
             Visual day-by-day cash & online spending breakdown with itemized views
           </p>
         </div>
@@ -124,7 +124,7 @@ export const CalendarPage: React.FC = () => {
         {/* View mode toggle & Quick Action */}
         <div className="flex items-center gap-2 flex-wrap">
           {/* View Mode Toggle */}
-          <div className="relative isolate p-1 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center">
+          <div className="relative isolate p-1 bg-[var(--bg-subsurface)] border border-[var(--card-border)] rounded-xl flex items-center">
             {([
               { id: 'month' as const, label: 'Month View' },
               { id: 'year' as const, label: 'Year View' },
@@ -136,15 +136,15 @@ export const CalendarPage: React.FC = () => {
                   onClick={() => setViewMode(m.id)}
                   className={`relative px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                     isActive
-                      ? 'text-slate-900 dark:text-white'
-                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                      ? 'text-[var(--btn-primary-text)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="calendarViewModePill"
                       transition={GALAXY_SPRING}
-                      className="absolute inset-0 rounded-lg bg-white dark:bg-slate-900 shadow-xs z-0"
+                      className="absolute inset-0 rounded-lg bg-[var(--accent-primary)] shadow-xs z-0"
                     />
                   )}
                   <span className="relative z-10">{m.label}</span>
@@ -155,7 +155,7 @@ export const CalendarPage: React.FC = () => {
 
           <button
             onClick={() => setIsAddCashModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80 font-bold text-xs hover:bg-amber-100 transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl bg-amber-500/12 text-amber-600 dark:text-[#F0B978] border border-amber-500/30 font-bold text-xs hover:bg-amber-500/20 transition cursor-pointer"
           >
             <Banknote size={15} />
             <span>Cash</span>
@@ -163,7 +163,7 @@ export const CalendarPage: React.FC = () => {
 
           <MagneticButton
             onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition-colors cursor-pointer"
+            className="btn-primary flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs transition-colors cursor-pointer"
           >
             <Plus size={15} />
             <span>Record</span>
@@ -172,18 +172,18 @@ export const CalendarPage: React.FC = () => {
       </motion.div>
 
       {/* Month / Year Navigator & Monthly Metric Banner */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+      <div className="p-5 rounded-3xl fin-card space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[var(--divider)] pb-4">
           {/* Month/Year Title & Controls */}
-          <div className="flex items-center gap-3">
-            <h2 className="text-xl font-black text-slate-900 dark:text-white min-w-[190px]">
+          <div className="flex items-center gap-3 flex-wrap">
+            <h2 className="font-display text-xl font-bold text-[var(--text-headings)] min-w-[170px]">
               {viewMode === 'month' ? `${MONTH_NAMES[currentMonth]} ${currentYear}` : `Year ${currentYear}`}
             </h2>
 
-            <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+            <div className="flex items-center gap-1 bg-[var(--bg-subsurface)] border border-[var(--card-border)] p-1 rounded-xl">
               <button
                 onClick={handlePrevMonth}
-                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--row-hover-bg)] transition cursor-pointer"
                 title="Previous Month"
                 aria-label="Previous Month"
               >
@@ -191,13 +191,13 @@ export const CalendarPage: React.FC = () => {
               </button>
               <button
                 onClick={handleToday}
-                className="px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition cursor-pointer"
+                className="px-2.5 py-1 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--row-hover-bg)] rounded-lg transition cursor-pointer"
               >
                 Today
               </button>
               <button
                 onClick={handleNextMonth}
-                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-700 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--row-hover-bg)] transition cursor-pointer"
                 title="Next Month"
                 aria-label="Next Month"
               >

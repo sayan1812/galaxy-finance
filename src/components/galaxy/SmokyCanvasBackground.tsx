@@ -237,8 +237,8 @@ export const SmokyCanvasBackground: React.FC = () => {
         // 1. Clear off-screen buffer
         offCtx.clearRect(0, 0, width, height);
 
-        // 2. Base Fill Color (Dark: #10221E / #1A312C, Light: #F4F8F6)
-        offCtx.fillStyle = isDark ? '#10221E' : '#F4F8F6';
+        // 2. Base Fill Color (Dark: #080D13, Light: #F4F7FA)
+        offCtx.fillStyle = isDark ? '#080D13' : '#F4F7FA';
         offCtx.fillRect(0, 0, width, height);
 
         // 3. Render Ambient Atmospheric Orbs
@@ -251,26 +251,25 @@ export const SmokyCanvasBackground: React.FC = () => {
 
           if (isDark) {
             if (orb.colorType === 'cyan') {
-              grad.addColorStop(0, 'rgba(6, 182, 212, 0.08)');
-              grad.addColorStop(1, 'rgba(6, 182, 212, 0)');
+              grad.addColorStop(0, 'rgba(112, 183, 255, 0.08)');
+              grad.addColorStop(1, 'rgba(112, 183, 255, 0)');
             } else if (orb.colorType === 'emerald') {
-              grad.addColorStop(0, 'rgba(16, 185, 129, 0.10)');
-              grad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+              grad.addColorStop(0, 'rgba(155, 232, 192, 0.09)');
+              grad.addColorStop(1, 'rgba(155, 232, 192, 0)');
             } else {
-              grad.addColorStop(0, 'rgba(137, 215, 183, 0.09)');
-              grad.addColorStop(1, 'rgba(137, 215, 183, 0)');
+              grad.addColorStop(0, 'rgba(182, 156, 255, 0.07)');
+              grad.addColorStop(1, 'rgba(182, 156, 255, 0)');
             }
           } else {
-            // Light mode subtle soft mint/jade
             if (orb.colorType === 'cyan') {
-              grad.addColorStop(0, 'rgba(40, 122, 116, 0.06)');
-              grad.addColorStop(1, 'rgba(40, 122, 116, 0)');
+              grad.addColorStop(0, 'rgba(43, 114, 214, 0.05)');
+              grad.addColorStop(1, 'rgba(43, 114, 214, 0)');
             } else if (orb.colorType === 'emerald') {
-              grad.addColorStop(0, 'rgba(85, 169, 160, 0.08)');
-              grad.addColorStop(1, 'rgba(85, 169, 160, 0)');
+              grad.addColorStop(0, 'rgba(16, 138, 92, 0.07)');
+              grad.addColorStop(1, 'rgba(16, 138, 92, 0)');
             } else {
-              grad.addColorStop(0, 'rgba(137, 215, 183, 0.07)');
-              grad.addColorStop(1, 'rgba(137, 215, 183, 0)');
+              grad.addColorStop(0, 'rgba(124, 92, 230, 0.05)');
+              grad.addColorStop(1, 'rgba(124, 92, 230, 0)');
             }
           }
 
@@ -359,8 +358,8 @@ export const SmokyCanvasBackground: React.FC = () => {
       aria-hidden="true"
       className="fixed inset-0 pointer-events-none select-none z-0 overflow-hidden"
       style={{
-        backgroundColor: isDark ? '#10221E' : '#F4F8F6',
-        transition: 'background-color 0.4s ease',
+        backgroundColor: isDark ? '#080D13' : '#F4F7FA',
+        transition: 'background-color 0.35s ease',
       }}
     >
       <canvas

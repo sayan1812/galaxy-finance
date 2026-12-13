@@ -19,12 +19,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
     <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-6 pb-12 text-left">
       {/* Page Header */}
       <motion.div variants={fadeUpItem}>
-        <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
-          <Sparkles className="text-cyan-400" size={24} />
-          <RiseTitle as="span" text="Cosmic & Financial Settings" />
+        <h1 className="font-display text-xl sm:text-2xl font-bold text-[var(--text-headings)] tracking-tight flex items-center gap-2">
+          <Sparkles className="text-[var(--accent-primary)]" size={22} />
+          <RiseTitle as="span" text="Preferences & Settings" />
         </h1>
-        <p className="text-xs text-slate-400">
-          Preferences, 3D Galaxy intensity, currency configuration, bank vaults, and offline data backups
+        <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+          Preferences, 3D Galaxy intensity, currency configuration, bank vaults, and backups
         </p>
       </motion.div>
 
@@ -32,23 +32,23 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
       {onNavigate && (
         <div 
           onClick={() => onNavigate('banks')}
-          className="p-5 rounded-3xl bg-slate-900/80 border border-indigo-500/30 hover:border-cyan-500/50 shadow-lg transition-all cursor-pointer flex items-center justify-between group"
+          className="p-5 rounded-3xl fin-card hover:border-[var(--card-border-hover)] transition-all cursor-pointer flex items-center justify-between group"
         >
-          <div className="flex items-center gap-3">
-            <div className="p-3 rounded-2xl bg-cyan-950/60 border border-cyan-500/40 text-cyan-400 group-hover:scale-105 transition-transform">
-              <Building2 size={24} />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="p-3 rounded-2xl bg-[var(--row-hover-bg)] border border-[var(--card-border)] text-[var(--accent-primary)] group-hover:scale-105 transition-transform shrink-0">
+              <Building2 size={22} />
             </div>
-            <div>
-              <h3 className="text-sm font-black text-white group-hover:text-cyan-300 transition-colors">
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-[var(--text-headings)] group-hover:text-[var(--accent-primary)] transition-colors truncate">
                 Manage Banks & Financial Vaults ({bankAccounts.length})
               </h3>
-              <p className="text-xs text-slate-400">
-                Total Bank Balances: <strong className="text-white">{formatCurrency(totalBankBalance, settings.currency)}</strong> • Cash: <strong className="text-amber-400">{formatCurrency(cashBalance, settings.currency)}</strong>
+              <p className="text-xs text-[var(--text-secondary)] truncate font-mono tabular-nums">
+                Total Bank Balances: <strong className="text-[var(--text-primary)]">{formatCurrency(totalBankBalance, settings.currency)}</strong> • Cash: <strong className="text-[var(--accent-warning)]">{formatCurrency(cashBalance, settings.currency)}</strong>
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1 text-xs font-bold text-cyan-400 group-hover:translate-x-1 transition-transform">
+          <div className="flex items-center gap-1 text-xs font-bold text-[var(--accent-primary)] group-hover:translate-x-1 transition-transform shrink-0">
             <span>Manage</span>
             <ChevronRight size={16} />
           </div>
@@ -62,16 +62,16 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
       <CategoryManager />
 
       {/* App Info Footer */}
-      <div className="p-6 rounded-3xl bg-slate-900/50 border border-slate-800 text-center space-y-2">
-        <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-slate-300">
-          <ShieldCheck size={16} className="text-cyan-400" />
-          <span>RupeeWise Galaxy — 100% Client-Side Privacy & Zero Sensitive Data Storage</span>
+      <div className="p-6 rounded-3xl fin-card text-center space-y-2">
+        <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-[var(--text-headings)]">
+          <ShieldCheck size={16} className="text-[var(--accent-primary)]" />
+          <span>RupeeWise Finance — Private Account & Cloud Sync Telemetry</span>
         </div>
-        <p className="text-[11px] text-slate-400 max-w-md mx-auto">
-          All financial data, accounts, and transactions are stored safely inside your browser's persistent storage. No bank passwords, PINs, or CVVs are ever requested.
+        <p className="text-[11px] text-[var(--text-secondary)] max-w-md mx-auto">
+          Your accounts, budgets, and transactions are scoped securely to your authenticated profile. Bank passwords, PINs, or CVVs are never requested.
         </p>
-        <p className="text-[10px] text-slate-500 flex items-center justify-center gap-1">
-          Crafted with <Heart size={10} className="text-rose-500 fill-rose-500" /> for modern personal finance & cosmic wealth tracking
+        <p className="text-[10px] text-[var(--text-muted)] flex items-center justify-center gap-1">
+          Crafted with <Heart size={10} className="text-rose-500 fill-rose-500" /> for clear personal finance control
         </p>
       </div>
     </motion.div>

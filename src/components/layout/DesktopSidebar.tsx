@@ -78,15 +78,15 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({ currentTab, setC
         >
           <img
             src={logoImg}
-            alt="Galaxy Finance Logo"
-            className="w-10 h-10 object-contain drop-shadow-[0_0_12px_rgba(56,189,248,0.45)] group-hover:scale-105 transition-transform"
+            alt="RupeeWise Finance Logo"
+            className="w-10 h-10 object-contain drop-shadow-[0_0_12px_rgba(155,232,192,0.35)] group-hover:scale-105 transition-transform"
           />
           <div className="flex flex-col">
-            <span className="text-lg font-bold tracking-tight text-[var(--text-headings)] leading-tight">
-              Galaxy <span className="text-[#38BDF8]">Finance</span>
+            <span className="font-display text-lg font-bold tracking-tight text-[var(--text-headings)] leading-tight">
+              Rupee<span className="text-[var(--accent-primary)]">Wise</span>
             </span>
-            <span className="text-[10px] uppercase tracking-widest text-[#89D7B7] font-semibold -mt-0.5">
-              Your Wealth • In Orbit
+            <span className="text-[10px] uppercase tracking-widest text-[var(--text-secondary)] font-semibold -mt-0.5">
+              Your Money • Your Control
             </span>
           </div>
         </div>

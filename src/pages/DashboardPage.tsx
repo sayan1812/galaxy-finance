@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, lazy, Suspense } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Wallet, 
@@ -19,7 +19,9 @@ import {
 } from 'lucide-react';
 import { useTransactions } from '../context/TransactionContext';
 import { formatCurrency, maskCurrency } from '../utils/formatters';
-import { FinancialGalaxy3D } from '../components/galaxy/FinancialGalaxy3D';
+const FinancialGalaxy3D = lazy(() =>
+  import('../components/galaxy/FinancialGalaxy3D').then((m) => ({ default: m.FinancialGalaxy3D }))
+);
 import { CommandCenterSummary } from '../components/dashboard/CommandCenterSummary';
 import { WhereIsMoneyGoingChart } from '../components/dashboard/WhereIsMoneyGoingChart';
 import { DailyExpenseChart } from '../components/dashboard/DailyExpenseChart';
@@ -36,6 +38,7 @@ import { SpotlightCard } from '../components/common/SpotlightCard';
 import { MagneticButton } from '../components/common/MotionPrimitives';
 import { GalaxyTelemetryBento } from '../components/dashboard/GalaxyTelemetryBento';
 import { GALAXY_SPRING, staggerContainer, fadeUpItem } from '../utils/motionPresets';
+import { useScrollChoreography } from '../utils/gsapScroll';
 import type { BankAccount } from '../types';
 
 interface DashboardPageProps {
@@ -64,6 +67,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   const [isCashExpenseOpen, setIsCashExpenseOpen] = useState<boolean>(false);
   const [showFormulaTooltip, setShowFormulaTooltip] = useState<boolean>(false);
   const [selectedDateFilter, setSelectedDateFilter] = useState<string | null>(null);
+  const dashboardRef = useRef<HTMLDivElement>(null);
+
+  useScrollChoreography(dashboardRef, Boolean(settings?.reduceMotion));
 
   // Last 5 recent transactions (or filtered strictly to selected MiniCalendar date)
   const recentTransactions = selectedDateFilter
@@ -72,6 +78,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
 
   return (
     <motion.div
+      ref={dashboardRef}
       variants={staggerContainer}
       initial="hidden"
       animate="visible"
@@ -81,14 +88,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       <SpotlightCard
         variants={fadeUpItem}
         hoverLift={false}
+        enableTilt={false}
         className="rounded-3xl p-6 sm:p-8 text-[var(--text-primary)] shadow-xl"
       >
         {/* Subtle Ambient Radial Mesh */}
-        <div 
+        <div
+          data-parallax-orb
           className="absolute -top-24 -right-24 w-96 h-96 rounded-full blur-3xl pointer-events-none opacity-20"
           style={{ background: 'radial-gradient(circle, var(--accent-glow) 0%, transparent 70%)' }}
         />
-        <div 
+        <div
+          data-parallax-orb
           className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full blur-3xl pointer-events-none opacity-10"
           style={{ background: 'radial-gradient(circle, var(--accent-primary) 0%, transparent 70%)' }}
         />
@@ -298,7 +308,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       </SpotlightCard>
 
       {/* SECTION 1.5: TELEMETRY OVERVIEW BENTO */}
-      <motion.div variants={fadeUpItem}>
+      <motion.div variants={fadeUpItem} data-scroll-section>
         <GalaxyTelemetryBento
           onNavigate={onNavigate}
           selectedDateFilter={selectedDateFilter}
@@ -307,7 +317,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       </motion.div>
 
       {/* SECTION 2: FINANCIAL GALAXY */}
-      <motion.div id="financial-galaxy-section" variants={fadeUpItem}>
+      <motion.div id="financial-galaxy-section" variants={fadeUpItem} data-scroll-section>
         <div className="flex items-center justify-between mb-3">
           <div>
             <h2 className="text-lg font-black text-[var(--text-headings)] tracking-tight flex items-center gap-2">
@@ -320,19 +330,31 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        <FinancialGalaxy3D 
-          onSelectBank={(bs) => setSelectedBank(bs.bank)}
-          onSelectCategory={(_cat) => onNavigate('reports')}
-        />
+        <Suspense
+          fallback={
+            <div className="w-full h-[380px] sm:h-[460px] rounded-3xl bg-[var(--card-bg)] border border-[var(--card-border)] flex flex-col items-center justify-center gap-3 text-center p-6">
+              <div className="w-12 h-12 rounded-2xl bg-[var(--row-hover-bg)] border border-[var(--card-border)] flex items-center justify-center text-[var(--accent-primary)]">
+                <Orbit size={24} className="animate-spin" style={{ animationDuration: '4s' }} />
+              </div>
+              <p className="text-sm font-semibold text-[var(--text-headings)]">Loading Interactive 3D Financial Galaxy...</p>
+              <p className="text-xs text-[var(--text-secondary)]">Preparing orbital bank vaults & spending planets</p>
+            </div>
+          }
+        >
+          <FinancialGalaxy3D
+            onSelectBank={(bs) => setSelectedBank(bs.bank)}
+            onSelectCategory={(_cat) => onNavigate('reports')}
+          />
+        </Suspense>
       </motion.div>
 
       {/* SECTION 3: FINANCIAL COMMAND CENTER */}
-      <motion.div variants={fadeUpItem}>
+      <motion.div variants={fadeUpItem} data-scroll-section>
         <CommandCenterSummary />
       </motion.div>
 
       {/* SECTION 4: MY BANKS & CASH WALLET PREVIEW */}
-      <motion.div variants={fadeUpItem} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <motion.div variants={fadeUpItem} data-scroll-section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 Cols: My Banks Quick Grid */}
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
@@ -488,17 +510,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       </motion.div>
 
       {/* SECTION 5: WHERE IS MY MONEY GOING? */}
-      <motion.div variants={fadeUpItem}>
+      <motion.div variants={fadeUpItem} data-scroll-section>
         <WhereIsMoneyGoingChart />
       </motion.div>
 
       {/* Budget Alerts Banner */}
-      <motion.div variants={fadeUpItem}>
+      <motion.div variants={fadeUpItem} data-scroll-section>
         <BudgetAlertBanner onViewBudgets={() => onNavigate('budgets')} />
       </motion.div>
 
       {/* 4 CORE CHARTS GRID */}
-      <motion.div variants={fadeUpItem} className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <motion.div variants={fadeUpItem} data-scroll-section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <ExpenseCategoryChart title="Expense Distribution & Category Breakdown" showPeriodSelector />
         <div className="fin-card">
           <PaymentMethodChart />
@@ -512,7 +534,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
       </motion.div>
 
       {/* RECENT TRANSACTIONS STREAM */}
-      <motion.div variants={fadeUpItem} className="p-6 rounded-3xl bg-[var(--card-bg)] border border-[var(--card-border)] shadow-sm space-y-4 fin-card">
+      <motion.div variants={fadeUpItem} data-scroll-section className="p-6 rounded-3xl bg-[var(--card-bg)] border border-[var(--card-border)] shadow-sm space-y-4 fin-card">
         <div className="flex items-center justify-between pb-3 border-b border-[var(--divider)]">
           <div>
             <h3 className="text-base font-black text-[var(--text-headings)] flex items-center gap-2">

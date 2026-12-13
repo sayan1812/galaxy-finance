@@ -1,13 +1,13 @@
 {
   "id": "/",
-  "short_name": "GalaxyFinance",
-  "name": "Galaxy Finance — Emerald Wealth System",
-  "description": "Your Wealth • In Orbit — Precision Financial Telemetry",
+  "short_name": "RupeeWise",
+  "name": "RupeeWise Finance — Your Money. Your Control.",
+  "description": "Take control of your finances with RupeeWise. Explore smarter money management, financial insights, and an intuitive experience designed to help you understand your money.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#10221E",
-  "theme_color": "#10221E",
+  "background_color": "#080D13",
+  "theme_color": "#080D13",
   "orientation": "portrait-primary",
   "icons": [
     {

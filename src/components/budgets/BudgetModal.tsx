@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { X, Check, PiggyBank } from 'lucide-react';
 import { useTransactions } from '../../context/TransactionContext';
+import { modalBackdropVariants, modalPanelVariants } from '../../utils/motionPresets';
 import type { Budget } from '../../types';
 
 interface BudgetModalProps {
@@ -30,8 +32,6 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
     setError('');
   }, [editingBudget, isOpen]);
 
-  if (!isOpen) return null;
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const limit = parseFloat(monthlyLimit);
@@ -53,14 +53,24 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
   const expenseCategories = categories.filter((c) => c.type === 'EXPENSE' || c.type === 'BOTH');
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
-      onClick={onClose}
-    >
-      <div
-        className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden transform transition-all text-left p-6"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          variants={modalBackdropVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs"
+          onClick={onClose}
+        >
+          <motion.div
+            variants={modalPanelVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-left p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2.5">
             <div className="p-2.5 rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400">
@@ -163,7 +173,9 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
