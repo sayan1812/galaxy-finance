@@ -1,6 +1,8 @@
 import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useTransactions } from '../../context/TransactionContext';
 import { formatCompactCurrency } from '../../utils/formatters';
+import { FERNLY_EASE_OUT, FERNLY_EASE_IN, GALAXY_SPRING } from '../../utils/motionPresets';
 import type { Transaction } from '../../types';
 
 interface MonthCalendarProps {
@@ -9,6 +11,7 @@ interface MonthCalendarProps {
   selectedDate: string | null;
   onSelectDate: (dateStr: string) => void;
   customTransactions?: Transaction[];
+  direction?: number;
 }
 
 export const MonthCalendar: React.FC<MonthCalendarProps> = ({
@@ -17,6 +20,7 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
   selectedDate,
   onSelectDate,
   customTransactions,
+  direction = 1,
 }) => {
   const { transactions: ctxTransactions, settings } = useTransactions();
   const transactions = customTransactions || ctxTransactions;
@@ -117,39 +121,57 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
       </div>
 
       {/* Calendar Days Grid */}
-      <div className="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-slate-100 dark:divide-slate-800/80">
-        {calendarCells.map((cell) => {
-          const stats = transactionsByDate.get(cell.dateStr);
-          const hasTransactions = Boolean(stats && stats.txns.length > 0);
-          const isToday = cell.dateStr === todayStr;
-          const isSelected = cell.dateStr === selectedDate;
+      <div className="overflow-hidden">
+        <AnimatePresence mode="wait" initial={false} custom={direction}>
+          <motion.div
+            key={`${year}-${month}`}
+            custom={direction}
+            variants={{
+              enter: (d: number) => ({ x: `${d * 5}%`, opacity: 0 }),
+              center: { x: '0%', opacity: 1, transition: { duration: 0.4, ease: FERNLY_EASE_OUT } },
+              exit: (d: number) => ({ x: `${-d * 5}%`, opacity: 0, transition: { duration: 0.18, ease: FERNLY_EASE_IN } }),
+            }}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            className="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-slate-100 dark:divide-slate-800/80"
+          >
+            {calendarCells.map((cell) => {
+              const stats = transactionsByDate.get(cell.dateStr);
+              const hasTransactions = Boolean(stats && stats.txns.length > 0);
+              const isToday = cell.dateStr === todayStr;
+              const isSelected = cell.dateStr === selectedDate;
 
-          const income = stats ? stats.income : 0;
-          const expense = stats ? stats.expense : 0;
+              const income = stats ? stats.income : 0;
+              const expense = stats ? stats.expense : 0;
 
-          return (
-            <div
-              key={cell.dateStr}
-              onClick={() => onSelectDate(cell.dateStr)}
-              className={`min-h-[78px] sm:min-h-[96px] p-1.5 sm:p-2 flex flex-col justify-between transition-all cursor-pointer select-none group relative ${
-                !cell.isCurrentMonth
-                  ? 'bg-slate-50/40 dark:bg-slate-950/40 opacity-40 hover:opacity-80'
-                  : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
-              } ${isSelected ? 'ring-2 ring-emerald-500 z-10 bg-emerald-50/20 dark:bg-emerald-950/30' : ''}`}
-            >
-              {/* Day Number and Method Badges */}
-              <div className="flex items-center justify-between">
-                <span
-                  className={`w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold transition-colors ${
-                    isToday
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : isSelected
-                      ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
-                      : 'text-slate-700 dark:text-slate-300 group-hover:text-emerald-600'
-                  }`}
+              return (
+                <div
+                  key={cell.dateStr}
+                  onClick={() => onSelectDate(cell.dateStr)}
+                  className={`min-h-[78px] sm:min-h-[96px] p-1.5 sm:p-2 flex flex-col justify-between transition-colors cursor-pointer select-none group relative ${
+                    !cell.isCurrentMonth
+                      ? 'bg-slate-50/40 dark:bg-slate-950/40 opacity-40 hover:opacity-80'
+                      : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                  } ${isSelected ? 'ring-2 ring-emerald-500 z-10 bg-emerald-50/20 dark:bg-emerald-950/30' : ''}`}
                 >
-                  {cell.dayNum}
-                </span>
+                  {/* Day Number and Method Badges */}
+                  <div className="flex items-center justify-between">
+                    <motion.span
+                      key={isSelected ? 'sel' : 'def'}
+                      initial={isSelected ? { scale: 0.72 } : false}
+                      animate={{ scale: 1 }}
+                      transition={GALAXY_SPRING}
+                      className={`w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold transition-colors ${
+                        isToday
+                          ? 'bg-emerald-600 text-white shadow-xs'
+                          : isSelected
+                          ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+                          : 'text-slate-700 dark:text-slate-300 group-hover:text-emerald-600'
+                      }`}
+                    >
+                      {cell.dayNum}
+                    </motion.span>
 
                 {/* Cash & Online Dot Indicators */}
                 {hasTransactions && (
@@ -192,6 +214,8 @@ export const MonthCalendar: React.FC<MonthCalendarProps> = ({
             </div>
           );
         })}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );

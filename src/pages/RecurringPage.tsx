@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { Plus, RotateCcw, CheckCircle2, ArrowUpRight, ArrowDownLeft } from 'lucide-react';
 import { useTransactions } from '../context/TransactionContext';
 import type { RecurringTransaction } from '../types';
@@ -6,6 +7,8 @@ import { formatCurrency } from '../utils/formatters';
 import { RecurringItem } from '../components/recurring/RecurringItem';
 import { RecurringModal } from '../components/recurring/RecurringModal';
 import { ConfirmModal } from '../components/layout/ConfirmModal';
+import { RiseTitle, MagneticButton } from '../components/common/MotionPrimitives';
+import { staggerContainer, fadeUpItem } from '../utils/motionPresets';
 
 export const RecurringPage: React.FC = () => {
   const { 
@@ -67,13 +70,14 @@ export const RecurringPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 pb-12 animate-in fade-in duration-200">
+    <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-6 pb-12">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <motion.div variants={fadeUpItem} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-            Recurring Financial Transactions
-          </h1>
+          <RiseTitle
+            text="Recurring Financial Transactions"
+            className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight"
+          />
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Automate monthly salary, flat rent, subscriptions (Netflix, Prime), and utility bills
           </p>
@@ -90,15 +94,15 @@ export const RecurringPage: React.FC = () => {
             </button>
           )}
 
-          <button
+          <MagneticButton
             onClick={handleAddNew}
             className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-600/20 cursor-pointer"
           >
             <Plus size={16} />
             <span>Add Recurring</span>
-          </button>
+          </MagneticButton>
         </div>
-      </div>
+      </motion.div>
 
       {/* Commitments Overview Banner */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -196,6 +200,6 @@ export const RecurringPage: React.FC = () => {
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeletingId(null)}
       />
-    </div>
+    </motion.div>
   );
 };

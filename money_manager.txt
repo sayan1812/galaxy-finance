@@ -1,0 +1,249 @@
+================================================================================
+GALAXY FINANCE (RUPEEWISE) — APPLICATION DOCUMENTATION & TECHNICAL AUDIT
+================================================================================
+
+--------------------------------------------------------------------------------
+1. WHAT IS ABOUT THIS APP
+--------------------------------------------------------------------------------
+Galaxy Finance (also branded internally as RupeeWise) is a full-stack personal
+finance, cashflow, and wealth telemetry application built for web, PWA, and
+mobile platforms.
+
+Core Purpose:
+- Tracks real-time net available capital across multiple bank accounts (Bank
+  Vaults) and physical cash reserves (Cash Wallet).
+- Records daily financial activity: Income, Expenses, Account Transfers, and
+  Balance Adjustments across payment channels (UPI, Debit Card, Credit Card,
+  Bank Transfer, and Cash).
+- Visualizes spending patterns, category distributions, monthly budgets,
+  recurring commitments, and an interactive 3D WebGL "Financial Galaxy" where
+  accounts and top expense categories orbit as celestial bodies.
+- Persists core user, account, category, and transaction data in MongoDB Atlas
+  with a legacy SQLite fallback layer (`server/rupeewise.db`) and browser
+  `localStorage` state caching.
+
+Technology Stack:
+- Frontend Web / PWA: React 19, TypeScript, Vite 8, Tailwind CSS v4, Framer
+  Motion, Three.js, Recharts, Lucide React, jsPDF + jsPDF-AutoTable, Firebase
+  Client SDK (Google Sign-In & Firebase Auth), Service Worker (`public/sw.js`).
+- Backend API: Node.js (ES Modules), Express 5, Mongoose (MongoDB Atlas),
+  JSON Web Tokens (`jsonwebtoken`), `bcryptjs`, `cors`, `cookie-parser`,
+  and Node built-in `node:sqlite`.
+- Mobile Companion (`mobile/`): Expo / React Native codebase in the same repo.
+
+--------------------------------------------------------------------------------
+2. HOW EACH FUNCTION WORKS
+--------------------------------------------------------------------------------
+
+A. Authentication & Session Flow (`src/context/AuthContext.tsx`, `server/routes/authMongo.js`, `server/middleware/mongoAuth.js`)
+- Registration (`POST /api/auth/register`): Validates name, email, and password
+  (min 6 chars), hashes password via Mongoose pre-save hook (`bcrypt`), creates
+  a `User` document in MongoDB, signs a 7-day JWT, sets an HTTP-only cookie
+  (`rupeewise_session`), and stores the token in `localStorage` (`token`,
+  `galaxy_token`, `rupeewise_token`).
+- Login (`POST /api/auth/login`): Verifies email + password via
+  `user.comparePassword()`, issues JWT and cookie, and triggers user data load.
+- Google OAuth Sync (`POST /api/auth/google-sync`): Uses Firebase Google popup
+  (`src/config/firebase.ts`), sends Google profile (`email`, `name`, `photoURL`,
+  `uid`) to backend, creates or updates the MongoDB `User`, and returns a JWT.
+- Auth Guard (`authenticateOrDemo` in `server/middleware/mongoAuth.js`): Reads
+  JWT from `Authorization: Bearer <token>` or cookies, verifies it, and sets
+  `req.user` and `req.userId`. Returns `401` if missing or invalid.
+- Account Deletion (`DELETE /api/users/me`): Verifies optional password,
+  deletes all user `Transaction` and `Account` documents and the `User` record,
+  clears cookies/tokens, and resets local state.
+
+B. Global Financial State & Sync (`src/context/TransactionContext.tsx`)
+- `loadUserData()`: When authenticated, concurrently fetches `GET /api/accounts`,
+  `GET /api/transactions`, and `GET /api/categories/custom` from MongoDB, maps
+  bank accounts vs cash wallet, computes balances, and updates React state.
+  Automatically re-runs on mount, user change, window `focus`, and
+  `visibilitychange`.
+- `computeCashAvailable()`: Pure calculation that starts from `openingCash` and
+  sums only physical cash transactions (`paymentMethod === 'CASH'` or cash
+  account IDs) plus/minus cash transfers—never mutating cash for UPI/card/bank
+  entries.
+- `bankStatsList`: Memoized selector computing each bank's `currentBalance`,
+  `totalIncome`, `totalExpense`, and `transactionCount`.
+- `netAvailableCapital` / `netAvailableMoney`: `totalBankBalance + cashBalance`.
+- `commandCenterStats`: Aggregates all-time & monthly totals, highest expense
+  category, largest transaction, most-used payment method, and highest-balance
+  bank.
+
+C. Bank Vaults & Balance Reconciliation (`server/controllers/accountController.js`, `src/pages/BanksPage.tsx`, `src/components/banks/`)
+- `getAccounts` (`GET /api/accounts`): Returns user-scoped `Account` records
+  sorted by `updatedAt`.
+- `createAccount` (`POST /api/accounts`): Creates a bank or cash account in
+  MongoDB with `openingBalance` and `balance`.
+- `adjustBalance` (`POST /api/accounts/:id/adjust`): Updates `balance` and
+  `openingBalance` to the reconciled amount and logs an `ADJUSTMENT`
+  transaction if `diff !== 0`.
+- `deleteAccount` (`DELETE /api/accounts/:id`): Deletes the account (and in
+  frontend `deleteBankAccount`, filters linked transactions from local state).
+
+D. Transaction CRUD & Categorization (`server/controllers/transactionController.js`, `src/components/transactions/TransactionFormModal.tsx`)
+- `createTransaction` (`POST /api/transactions`): Validates positive amount,
+  resolves source/destination accounts, saves the `Transaction` document, and
+  atomically adjusts linked MongoDB `Account` balances (`+` for income, `-` for
+  expense/transfer, `+` on `toAccountId` for transfers).
+- `updateTransaction` (`PATCH /api/transactions/:id`) & `deleteTransaction`
+  (`DELETE /api/transactions/:id`): Optimistically updates local balances and
+  syncs changes with MongoDB followed by `refreshData()`.
+- `duplicateTransaction()`: Clones an existing transaction with today's date/time
+  and `-COPY` reference suffix.
+- `categorizationService` (`src/services/categorizationService.ts`): Predicts
+  categories from merchant keywords (e.g., Swiggy -> Food & Restaurant, Uber ->
+  Transportation) and learns user-overridden merchant-to-category mappings in
+  `localStorage` (`rupeewise_merchant_rules`).
+- `transactionImportService` & `duplicateDetectionService`: Processes incoming
+  online feed payloads, auto-categorizes them, checks for duplicates by
+  reference or fuzzy match, and prompts the user via `DuplicatePromptModal`.
+
+E. 3D Financial Galaxy & Charts (`src/components/galaxy/FinancialGalaxy3D.tsx`, `src/components/dashboard/`, `src/components/analytics/`)
+- `FinancialGalaxy3D`: Renders an interactive Three.js WebGL scene with a
+  central sun (Net Available Capital or Total Monthly Expenses) and orbiting
+  planets sized by balance/spend, with drag-to-orbit, zoom, play/pause,
+  click-to-inspect, and Light/Dark theme lighting.
+- Charts (Recharts): `WhereIsMoneyGoingChart`, `ExpenseCategoryChart` (with
+  `This Month` / `All Time` toggle), `PaymentMethodChart`, `DailyExpenseChart`,
+  and `IncomeExpenseChart`.
+
+F. Budgets, Recurring Schedules, Calendar & Reports
+- `BudgetsPage.tsx`: Creates/edits/deletes monthly category spending limits in
+  `TransactionContext` (`localStorage`), calculates spent %, and triggers
+  `BudgetAlertBanner` warnings when spending exceeds `budgetAlertThreshold`.
+- `RecurringPage.tsx`: Tracks active daily/weekly/monthly/yearly schedules,
+  computes estimated monthly recurring inflow/outflow, and lets the user
+  process due schedules (`processRecurringItem()`) into transactions.
+- `CalendarPage.tsx`: Month and Year calendar views (`MonthCalendar`,
+  `YearCalendar`, `DayDetailDrawer`) with filtering by Income, Expense, Cash,
+  Bank, UPI, and Card.
+- `ReportsPage.tsx` & `src/utils/exportUtils.ts`: Time-range filtered reports
+  with CSV (`exportToCSV`) and branded multi-page PDF (`exportToPDF`) exports.
+
+G. Settings, Data Wipe & Motion System (`src/components/settings/DataManagement.tsx`, `server/controllers/userController.js`, `src/utils/motionPresets.ts`)
+- Preferences & Theme (`ThemeContext.tsx`): Switches between Light, Dark, and
+  Galaxy themes, currency selection, 3D starfield intensity, performance mode
+  (reduce motion), audio feedback, and budget warning threshold.
+- Backup & Restore: Exports full JSON backup (`exportBackupJSON`) and imports
+  JSON backup (`importBackupJSON`), or loads demo sample data
+  (`resetToSampleData`).
+- Erase All Financial Data (`eraseAllFinancialData`): Calls `DELETE
+  /api/users/erase-all` (`userController.js`) to delete all user `Transaction`
+  and `Account` documents and clear `customCategories` in MongoDB while keeping
+  the user logged in, then purges financial `localStorage` keys and resets
+  reactive context state.
+- Motion Architecture (`framer-motion`): `MotionConfig reducedMotion="user"`,
+  `SpotlightCard` pointer-tracking radial borders, rolling `AnimatedCounter`,
+  `layoutId` sliding pill tabs, `<AnimatePresence>` modals, and `layout`
+  animating transaction rows.
+
+--------------------------------------------------------------------------------
+3. FEATURES IDENTIFIED IN THIS APPLICATION (24 FEATURES)
+--------------------------------------------------------------------------------
+1.  Email/Password Registration & Login with JWT + HTTP-Only Cookie Auth
+2.  Google OAuth Sign-In Sync via Firebase Authentication
+3.  Capital Solvency Engine (Live Net Available = Total Banks + Physical Cash)
+4.  Multi-Bank Vault Management (Create, Edit, Delete, Mask, Balance Adjust)
+5.  Dedicated Physical Cash Wallet Tracking (`computeCashAvailable`)
+6.  Full Transaction CRUD (Income, Expense, Account-to-Account Transfer)
+7.  Balance Privacy Masking Toggle (`isMasked` eye toggle across telemetry)
+8.  3D Interactive WebGL Financial Galaxy (`Accounts Orbit` & `Expense Universe`)
+9.  Financial Command Center Telemetry Summary (6 KPIs + 4 Analytical Insights)
+10. Interactive Analytics Suite (Where Money Goes, Category Donut, Payment
+    Methods, Daily Expense Trend, Income vs Expense)
+11. Smart Merchant Auto-Categorization & Learned Merchant Memory
+12. Duplicate Transaction Detection & Interactive Resolution Modal
+13. Custom User Categories Manager (Synced with MongoDB User Profile)
+14. Financial Calendar (Month View, Year Heatmap/Summary, Day Detail Drawer,
+    Channel Filters)
+15. Advanced Transaction Search, Multi-Facet FilterBar, Sorting & Bulk Delete
+16. Monthly Category Budgets with Dynamic Progress Bars & Warning Alerts
+17. Recurring Transactions Scheduler with "Process All Due" Automation
+18. Financial Reports Generator with Time-Range Filters
+19. Itemized CSV Export & Branded Multi-Page PDF Statement Export (`jsPDF`)
+20. Full JSON Data Backup Export, Restore Import & Demo Data Loader
+21. Full-Stack "Erase All Financial Data" Wipe + Account Self-Deletion & Purge
+22. Tri-Mode Adaptive Theme System (Light, Dark, Galaxy Space) + GPU Intensity
+23. High-Precision Framer Motion UI (Spotlight Cards, Rolling Counters,
+    `layoutId` Tabs, `AnimatePresence` Modals, Micro-Interaction Toasts)
+24. Installable PWA Support (`public/sw.js`) + Companion Mobile App (`mobile/`)
+
+--------------------------------------------------------------------------------
+4. DETAILS OF MISSING, INCOMPLETE, OR UNWIRED PARTS
+--------------------------------------------------------------------------------
+
+1. Budgets & Recurring Schedules Are Local-Only (Not Synced to MongoDB)
+   - `BudgetsPage` (`addBudget`, `updateBudget`, `deleteBudget`) and
+     `RecurringPage` (`addRecurring`, `updateRecurring`, `deleteRecurring`,
+     `processRecurringItem`) store data ONLY in React state + `localStorage`
+     (`rupeewise_budgets_v2`, `rupeewise_recurring_v2`).
+   - There are no Mongoose models for `Budget` or `RecurringSchedule` in
+     `server/models/`, and `server/routes/budgets.js` points to the legacy
+     SQLite database (`server/db.js`) with a different auth middleware
+     (`server/auth.js`). Clearing browser storage or switching devices loses
+     budgets and recurring schedules.
+
+2. Legacy SQLite Routes vs Active MongoDB Routes Split
+   - `server/server.js` mounts `/api/budgets`, `/api/reports`, `/api/calendar`,
+     `/api/settings`, `/api/sync`, and `/api/notifications` using legacy SQLite
+     routes (`requireAuth` from `server/auth.js`), while `/api/auth`,
+     `/api/users`, `/api/accounts`, `/api/transactions`, `/api/categories`, and
+     `/api/dashboard` use MongoDB (`authenticateOrDemo` from
+     `server/middleware/mongoAuth.js`).
+   - Because logged-in users are created in MongoDB (`User` collection) and not
+     in SQLite's `users` table, hitting those legacy SQLite routes with a
+     MongoDB JWT will fail auth or find no SQLite user record.
+
+3. Missing Backend Auth Verification & Recovery Endpoints in MongoDB Router
+   - `src/services/apiClient.ts` defines `sendVerificationEmail()`,
+     `verifyEmail()`, `sendOtp()`, `verifyOtp()`, `forgotPassword()`, and
+     `resetPassword()` targeting `/auth/send-verification-email`,
+     `/auth/verify-email`, `/auth/send-otp`, `/auth/verify-otp`,
+     `/auth/forgot-password`, and `/auth/reset-password`.
+   - `DataManagement.tsx` also renders "Verify" (email) and "Verify OTP"
+     (phone) and "Reset Key" (forgot password) buttons.
+   - However, `server/routes/authMongo.js` (mounted at `/api/auth` and
+     `/api/v1/auth`) does NOT implement any of those 6 routes (nor does
+     `server/models/User.js` have `phone`, `emailVerified`, or `phoneVerified`
+     fields), so those flows currently fail with `404`.
+
+4. Missing Backend AI Endpoints
+   - `src/services/apiClient.ts` defines `chatWithAi()` (`POST /ai/chat`),
+     `confirmAiAction()` (`POST /ai/confirm-action`), and `getAiAuditLogs()`
+     (`GET /ai/audit-logs`), and `MainLayout` mentions `'a' opens AI` in a
+     comment, but there is no `/api/ai` router in `server/` and no AI chat UI
+     component mounted in `src/`.
+
+5. Partial Frontend-to-Backend Persistence Gaps in `TransactionContext.tsx`
+   - `updateBankAccount()` updates React state only (never calls
+     `api.updateAccount()`).
+   - `updateCashWalletOpening()` updates local `cashWalletConfig` state only
+     (does not create/update a MongoDB `Account` with `accountType: 'cash'`).
+   - `bulkDeleteTransactions()` removes items from React state only (never
+     calls `api.deleteTransaction()` for each selected ID, so deleted items
+     reappear on reload).
+   - `updateSettings()` persists settings only to `localStorage`
+     (`rupeewise_settings_v2`), not to MongoDB.
+   - `deleteBankAccount()` calls `api.deleteAccount(id)` and `api.deleteBank(id)`,
+     while `accountController.js` `deleteAccount` does not cascade-delete
+     orphan `Transaction` documents in MongoDB (`Transaction.deleteMany({
+     accountId: id })`).
+
+6. Simulated Online Banking Feed (`financialIntegrationService.ts`)
+   - `triggerSync()` generates randomized mock transactions from hardcoded
+     `FEED_TEMPLATES` (`Swiggy`, `Uber India`, `Amazon India`, etc.) and adds
+     them to local React state only—no real Open Banking / Account Aggregator
+     API or bank webhook integration exists, and synced mock items are not
+     written to MongoDB via `api.createTransaction()`.
+
+7. Unused / Duplicated Files & Test Coverage Gaps
+   - `src/pages/AccountsPage.tsx` is implemented but never rendered (`App.tsx`
+     maps both `'banks'` and `'accounts'` tabs to `BanksPage`).
+   - `src/services/api.ts` (Axios client) and `src/services/apiClient.ts`
+     (Fetch client) duplicate almost all API methods; only `apiClient.ts` is
+     imported by contexts.
+   - There are no automated unit, integration, or end-to-end test scripts in
+     `package.json` (`vitest`, `jest`, or `playwright` are not configured).
+   - Pre-existing `oxlint` warnings (126 warnings across web & `mobile/`).
+================================================================================

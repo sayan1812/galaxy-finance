@@ -1,12 +1,15 @@
 import React, { useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { Plus, Download, Banknote } from 'lucide-react';
 import { useTransactions } from '../context/TransactionContext';
 import { FilterBar } from '../components/transactions/FilterBar';
 import type { FilterState } from '../components/transactions/FilterBar';
 import { TransactionList } from '../components/transactions/TransactionList';
+import { RiseTitle, MagneticButton } from '../components/common/MotionPrimitives';
 import { filterByTimeRange } from '../utils/dateUtils';
 import { formatCurrency } from '../utils/formatters';
 import { exportToCSV } from '../utils/exportUtils';
+import { staggerContainer, fadeUpItem } from '../utils/motionPresets';
 
 export const TransactionsPage: React.FC = () => {
   const { transactions, settings, setIsAddModalOpen, setIsAddCashModalOpen } = useTransactions();
@@ -99,13 +102,14 @@ export const TransactionsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5 pb-12 animate-in fade-in duration-200">
+    <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-5 pb-12">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <motion.div variants={fadeUpItem} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-            Transaction History
-          </h1>
+          <RiseTitle
+            text="Transaction History"
+            className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight"
+          />
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Search, filter by source, payment method, category, and inspect all records
           </p>
@@ -130,15 +134,15 @@ export const TransactionsPage: React.FC = () => {
             <span>Cash</span>
           </button>
 
-          <button
+          <MagneticButton
             onClick={() => setIsAddModalOpen(true)}
             className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md shadow-emerald-600/20 cursor-pointer"
           >
             <Plus size={16} />
             <span>Record</span>
-          </button>
+          </MagneticButton>
         </div>
-      </div>
+      </motion.div>
 
       {/* Filter Component */}
       <FilterBar
@@ -171,6 +175,6 @@ export const TransactionsPage: React.FC = () => {
 
       {/* Transaction List with Date Groups */}
       <TransactionList transactions={filteredTransactions} />
-    </div>
+    </motion.div>
   );
 };

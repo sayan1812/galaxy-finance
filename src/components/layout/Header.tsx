@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Plus, 
   Sun, 
@@ -24,6 +25,8 @@ import { useTransactions } from '../../context/TransactionContext';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { RealtimeDateBadge } from '../common/RealtimeDateBadge';
+import { MagneticButton } from '../common/MotionPrimitives';
+import { FERNLY_EASE_OUT, GALAXY_SPRING } from '../../utils/motionPresets';
 
 interface HeaderProps {
   currentTab: string;
@@ -54,7 +57,12 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, setCurrentTab, onOpe
   ];
 
   return (
-    <header className="sticky top-0 z-30 bg-[var(--header-bg)] backdrop-blur-md border-b border-[var(--divider)] transition-colors shadow-sm select-none">
+    <motion.header
+      initial={{ opacity: 0, y: -14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, ease: FERNLY_EASE_OUT, delay: 0.05 }}
+      className="sticky top-0 z-30 bg-[var(--header-bg)] backdrop-blur-md border-b border-[var(--divider)] transition-colors shadow-sm select-none"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo & Hamburger Menu (Mobile / Tablet) */}
@@ -92,7 +100,7 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, setCurrentTab, onOpe
           </div>
 
           {/* Tablet Nav Links */}
-          <nav className="hidden md:flex lg:hidden items-center gap-1 bg-[var(--card-bg)] p-1 rounded-xl border border-[var(--card-border)]">
+          <nav className="relative isolate hidden md:flex lg:hidden items-center gap-1 bg-[var(--card-bg)] p-1 rounded-xl border border-[var(--card-border)]">
             {navItems.slice(0, 5).map((item) => {
               const Icon = item.icon;
               const isActive = currentTab === item.id;
@@ -100,14 +108,21 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, setCurrentTab, onOpe
                 <button
                   key={item.id}
                   onClick={() => setCurrentTab(item.id)}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer nav-item-hover ${
+                  className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer nav-item-hover ${
                     isActive
-                      ? 'bg-[var(--accent-primary)] text-[var(--btn-primary-text)] shadow-xs font-bold'
+                      ? 'text-[var(--btn-primary-text)] font-bold'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                   }`}
                 >
-                  <Icon size={14} />
-                  <span>{item.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="headerTabletNavIndicator"
+                      transition={GALAXY_SPRING}
+                      className="absolute inset-0 rounded-lg bg-[var(--accent-primary)] shadow-xs z-0"
+                    />
+                  )}
+                  <Icon size={14} className="relative z-10" />
+                  <span className="relative z-10">{item.label}</span>
                 </button>
               );
             })}
@@ -129,16 +144,29 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, setCurrentTab, onOpe
             )}
 
             {/* Theme Mode Toggle (Desktop) */}
-            <button
+            <motion.button
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.94 }}
               onClick={cycleTheme}
-              className="hidden md:flex p-2 rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)] text-[var(--text-primary)] hover:text-[var(--accent-primary)] items-center justify-center shadow-xs cursor-pointer transition-all"
+              className="hidden md:flex p-2 rounded-xl bg-[var(--card-bg)] border border-[var(--card-border)] text-[var(--text-primary)] hover:text-[var(--accent-primary)] items-center justify-center shadow-xs cursor-pointer transition-colors overflow-hidden"
               title={`Active Theme: ${theme.toUpperCase()} (Click to toggle Light / Dark / Galaxy)`}
               aria-label="Cycle theme"
             >
-              {theme === 'light' && <Sun size={16} className="text-amber-500" />}
-              {theme === 'dark' && <Moon size={16} className="text-[#89D7B7]" />}
-              {theme === 'galaxy' && <Orbit size={16} className="text-[#89D7B7]" />}
-            </button>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={theme}
+                  initial={{ y: 8, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  exit={{ y: -8, opacity: 0 }}
+                  transition={{ duration: 0.25, ease: FERNLY_EASE_OUT }}
+                  className="flex items-center justify-center"
+                >
+                  {theme === 'light' && <Sun size={16} className="text-amber-500" />}
+                  {theme === 'dark' && <Moon size={16} className="text-[#89D7B7]" />}
+                  {theme === 'galaxy' && <Orbit size={16} className="text-[#89D7B7]" />}
+                </motion.span>
+              </AnimatePresence>
+            </motion.button>
 
             {/* Cash Button (Desktop) */}
             <button
@@ -151,14 +179,14 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, setCurrentTab, onOpe
             </button>
 
             {/* + Record Primary Action Button (Optimized for Mobile Pill & Desktop) */}
-            <button
+            <MagneticButton
               onClick={() => setIsAddModalOpen(true)}
-              className="btn-hover flex items-center justify-center gap-1.5 px-[14px] py-[6px] min-h-[44px] rounded-full md:rounded-xl font-bold text-xs sm:text-sm tracking-wide shadow-md transition-all cursor-pointer whitespace-nowrap active:scale-95"
+              className="btn-hover flex items-center justify-center gap-1.5 px-[14px] py-[6px] min-h-[44px] rounded-full md:rounded-xl font-bold text-xs sm:text-sm tracking-wide shadow-md transition-colors cursor-pointer whitespace-nowrap"
             >
               <Plus size={16} className="stroke-[2.5] shrink-0" />
               <span className="hidden md:inline">Record Transaction</span>
               <span className="md:hidden font-bold">+ Record</span>
-            </button>
+            </MagneticButton>
 
             {/* User Profile / Auth Button (Desktop/Tablet) */}
             <div className="relative hidden md:block">
@@ -253,6 +281,6 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, setCurrentTab, onOpe
           </div>
         </div>
       </div>
-    </header>
+    </motion.header>
   );
 };

@@ -33,6 +33,8 @@ import { BankModal } from '../components/banks/BankModal';
 import { CashExpenseModal } from '../components/cash/CashExpenseModal';
 import { AnimatedCounter } from '../components/common/AnimatedCounter';
 import { SpotlightCard } from '../components/common/SpotlightCard';
+import { MagneticButton } from '../components/common/MotionPrimitives';
+import { GalaxyTelemetryBento } from '../components/dashboard/GalaxyTelemetryBento';
 import { GALAXY_SPRING, staggerContainer, fadeUpItem } from '../utils/motionPresets';
 import type { BankAccount } from '../types';
 
@@ -61,9 +63,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   const [isAddBankOpen, setIsAddBankOpen] = useState<boolean>(false);
   const [isCashExpenseOpen, setIsCashExpenseOpen] = useState<boolean>(false);
   const [showFormulaTooltip, setShowFormulaTooltip] = useState<boolean>(false);
+  const [selectedDateFilter, setSelectedDateFilter] = useState<string | null>(null);
 
-  // Last 5 recent transactions
-  const recentTransactions = transactions.slice(0, 5);
+  // Last 5 recent transactions (or filtered strictly to selected MiniCalendar date)
+  const recentTransactions = selectedDateFilter
+    ? transactions.filter((tx) => tx.date && tx.date.slice(0, 10) === selectedDateFilter)
+    : transactions.slice(0, 5);
 
   return (
     <motion.div
@@ -199,16 +204,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           <div className="w-full lg:w-auto flex flex-col lg:items-end gap-2.5">
             {/* Primary Action CTA + Responsive Balanced Action Grid */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
-              <motion.button
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.985 }}
-                transition={GALAXY_SPRING}
+              <MagneticButton
                 onClick={() => setIsAddModalOpen(true)}
-                className="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl font-black text-sm tracking-wide shadow-md transition cursor-pointer"
+                className="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl font-black text-sm tracking-wide shadow-md transition-colors cursor-pointer"
               >
                 <Plus size={17} className="stroke-[2.8]" />
                 <span>Record Transaction</span>
-              </motion.button>
+              </MagneticButton>
 
               <div className="grid grid-cols-3 sm:flex sm:items-center gap-2 w-full sm:w-auto">
                 {/* Cash Action */}
@@ -295,8 +297,17 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
         </div>
       </SpotlightCard>
 
-      {/* SECTION 2: FINANCIAL GALAXY */}
+      {/* SECTION 1.5: TELEMETRY OVERVIEW BENTO */}
       <motion.div variants={fadeUpItem}>
+        <GalaxyTelemetryBento
+          onNavigate={onNavigate}
+          selectedDateFilter={selectedDateFilter}
+          onSelectDateFilter={setSelectedDateFilter}
+        />
+      </motion.div>
+
+      {/* SECTION 2: FINANCIAL GALAXY */}
+      <motion.div id="financial-galaxy-section" variants={fadeUpItem}>
         <div className="flex items-center justify-between mb-3">
           <div>
             <h2 className="text-lg font-black text-[var(--text-headings)] tracking-tight flex items-center gap-2">
@@ -506,26 +517,45 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           <div>
             <h3 className="text-base font-black text-[var(--text-headings)] flex items-center gap-2">
               <ListFilter size={18} className="text-[var(--accent-primary)]" />
-              <span>Recent Financial Log Stream</span>
+              <span>
+                {selectedDateFilter
+                  ? `Financial Log Stream (${selectedDateFilter})`
+                  : 'Recent Financial Log Stream'}
+              </span>
             </h3>
             <p className="text-xs text-[var(--text-secondary)]">
-              Latest automatic online webhooks & manual entries
+              {selectedDateFilter
+                ? `${recentTransactions.length} entry/entries matching selected calendar date`
+                : 'Latest automatic online webhooks & manual entries'}
             </p>
           </div>
 
-          <button
-            onClick={() => onNavigate('transactions')}
-            className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-bold flex items-center gap-1 cursor-pointer"
-          >
-            <span>View All ({transactions.length})</span>
-            <ArrowRight size={14} />
-          </button>
+          <div className="flex items-center gap-3">
+            {selectedDateFilter && (
+              <button
+                type="button"
+                onClick={() => setSelectedDateFilter(null)}
+                className="text-xs font-bold text-[var(--accent-primary)] hover:underline cursor-pointer"
+              >
+                Clear date
+              </button>
+            )}
+            <button
+              onClick={() => onNavigate('transactions')}
+              className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-bold flex items-center gap-1 cursor-pointer"
+            >
+              <span>View All ({transactions.length})</span>
+              <ArrowRight size={14} />
+            </button>
+          </div>
         </div>
 
         <div className="space-y-2">
           {recentTransactions.length === 0 ? (
             <div className="py-8 text-center text-xs text-[var(--text-secondary)]">
-              No transactions recorded yet. Tap + to add your first entry
+              {selectedDateFilter
+                ? `No transactions recorded on ${selectedDateFilter}.`
+                : 'No transactions recorded yet. Tap + to add your first entry'}
             </div>
           ) : (
             <AnimatePresence initial={false}>

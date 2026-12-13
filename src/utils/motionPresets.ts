@@ -9,6 +9,55 @@ export const GALAXY_SPRING = {
 
 export const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const;
 
+// Fernly-style expressive cubic-bezier curves
+export const FERNLY_EASE_OUT = [0.22, 1, 0.36, 1] as const;
+export const FERNLY_EASE_P4 = [0.16, 1, 0.3, 1] as const;
+export const FERNLY_EASE_IN = [0.4, 0, 1, 1] as const;
+export const FERNLY_EASE_INOUT = [0.65, 0, 0.35, 1] as const;
+
+export const viewVariants: Variants = {
+  hidden: {},
+  show: {
+    transition: {
+      staggerChildren: 0.07,
+      delayChildren: 0.12,
+    },
+  },
+  exit: {
+    opacity: 0,
+    y: 14,
+    transition: { duration: 0.22, ease: FERNLY_EASE_IN },
+  },
+};
+
+export const cardRevealVariants: Variants = {
+  hidden: { opacity: 0, y: 36, scale: 0.985 },
+  show: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: { duration: 0.85, ease: FERNLY_EASE_OUT },
+  },
+};
+
+export const subtitleVariants: Variants = {
+  hidden: { opacity: 0, y: 10 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.55, ease: FERNLY_EASE_OUT },
+  },
+};
+
+export const rowSlideVariants: Variants = {
+  hidden: { opacity: 0, x: 18 },
+  show: (i: number = 0) => ({
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.55, ease: FERNLY_EASE_OUT, delay: 0.18 + i * 0.045 },
+  }),
+};
+
 export const staggerContainer: Variants = {
   hidden: { opacity: 0 },
   visible: {

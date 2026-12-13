@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { GALAXY_SPRING } from '../utils/motionPresets';
+import { GALAXY_SPRING, staggerContainer, fadeUpItem } from '../utils/motionPresets';
+import { RiseTitle } from '../components/common/MotionPrimitives';
 import { 
   BarChart3, 
   Calendar 
@@ -104,13 +105,13 @@ export const ReportsPage: React.FC = () => {
   }, [transactions]);
 
   return (
-    <div className="space-y-6 pb-12 animate-in fade-in duration-200">
+    <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-6 pb-12">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <motion.div variants={fadeUpItem} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
             <BarChart3 className="text-emerald-600 dark:text-emerald-400" size={26} />
-            <span>Financial Statements & Analytics</span>
+            <RiseTitle as="span" text="Financial Statements & Analytics" />
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Generate and export comprehensive audits, daily logs, and tax statements
@@ -123,7 +124,7 @@ export const ReportsPage: React.FC = () => {
           periodLabel={periodLabel}
           currency={settings.currency}
         />
-      </div>
+      </motion.div>
 
       {/* Date Period Filter Bar */}
       <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-3">
@@ -472,6 +473,6 @@ export const ReportsPage: React.FC = () => {
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 };

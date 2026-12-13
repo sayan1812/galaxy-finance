@@ -1,10 +1,13 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { Edit3, Trash2, AlertTriangle, AlertCircle, CheckCircle2 } from 'lucide-react';
 import type { Budget } from '../../types';
 import { useTransactions } from '../../context/TransactionContext';
 import { formatCurrency, formatPercentage } from '../../utils/formatters';
 import { CategoryIcon } from '../common/CategoryIcon';
+import { AnimatedProgressBar } from '../common/MotionPrimitives';
 import { isSameMonth } from '../../utils/dateUtils';
+import { FERNLY_EASE_OUT } from '../../utils/motionPresets';
 
 interface BudgetCardProps {
   budget: Budget;
@@ -68,7 +71,14 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
   const StatusIcon = status.icon;
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 hover:shadow-md transition-shadow text-left">
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 18, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      whileHover={{ y: -4, transition: { duration: 0.45, ease: FERNLY_EASE_OUT } }}
+      transition={{ duration: 0.5, ease: FERNLY_EASE_OUT }}
+      className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4 hover:shadow-md transition-shadow text-left"
+    >
       {/* Top Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -120,12 +130,11 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
           </span>
         </div>
 
-        <div className="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-          <div
-            className={`h-full rounded-full transition-all duration-500 ${status.progressBar}`}
-            style={{ width: `${clampedPercent}%` }}
-          />
-        </div>
+        <AnimatedProgressBar
+          percent={clampedPercent}
+          barClassName={status.progressBar}
+          trackClassName="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"
+        />
       </div>
 
       {/* Financial Details Footer: Target Budget, Spent Amount, Remaining Balance */}
@@ -149,6 +158,6 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
           </span>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };

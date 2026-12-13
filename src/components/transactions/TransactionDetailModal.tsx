@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { modalBackdropVariants, modalPanelVariants } from '../../utils/motionPresets';
 import { 
   X, 
   Edit3, 
@@ -33,11 +35,10 @@ export const TransactionDetailModal: React.FC = () => {
 
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
 
-  if (!selectedTransaction) return null;
-
-  const isIncome = selectedTransaction.type === 'INCOME';
+  const isIncome = selectedTransaction?.type === 'INCOME';
 
   const handleEdit = () => {
+    if (!selectedTransaction) return;
     const txn = selectedTransaction;
     setSelectedTransaction(null);
     setEditingTransaction(txn);
@@ -45,11 +46,13 @@ export const TransactionDetailModal: React.FC = () => {
   };
 
   const handleDuplicate = () => {
+    if (!selectedTransaction) return;
     duplicateTransaction(selectedTransaction.id);
     setSelectedTransaction(null);
   };
 
   const handleDelete = () => {
+    if (!selectedTransaction) return;
     deleteTransaction(selectedTransaction.id);
     setIsDeleteConfirmOpen(false);
     setSelectedTransaction(null);
@@ -57,14 +60,24 @@ export const TransactionDetailModal: React.FC = () => {
 
   return (
     <>
-      <div 
-        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
-        onClick={() => setSelectedTransaction(null)}
-      >
-        <div 
-          className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden transform transition-all text-left"
-          onClick={(e) => e.stopPropagation()}
-        >
+      <AnimatePresence>
+        {selectedTransaction && (
+          <motion.div
+            variants={modalBackdropVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-md"
+            onClick={() => setSelectedTransaction(null)}
+          >
+            <motion.div
+              variants={modalPanelVariants}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-left"
+              onClick={(e) => e.stopPropagation()}
+            >
           {/* Top colored strip / Header */}
           <div className={`p-6 text-center relative ${
             isIncome 
@@ -238,18 +251,22 @@ export const TransactionDetailModal: React.FC = () => {
               <Trash2 size={16} />
             </button>
           </div>
-        </div>
-      </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Delete Confirmation Modal */}
-      <ConfirmModal
-        isOpen={isDeleteConfirmOpen}
-        title="Delete Transaction?"
-        message={`Are you sure you want to delete this ${selectedTransaction.category} ${selectedTransaction.type} of ${formatCurrency(selectedTransaction.amount, settings.currency)}? This action cannot be undone.`}
-        confirmLabel="Delete"
-        onConfirm={handleDelete}
-        onCancel={() => setIsDeleteConfirmOpen(false)}
-      />
+      {selectedTransaction && (
+        <ConfirmModal
+          isOpen={isDeleteConfirmOpen}
+          title="Delete Transaction?"
+          message={`Are you sure you want to delete this ${selectedTransaction.category} ${selectedTransaction.type} of ${formatCurrency(selectedTransaction.amount, settings.currency)}? This action cannot be undone.`}
+          confirmLabel="Delete"
+          onConfirm={handleDelete}
+          onCancel={() => setIsDeleteConfirmOpen(false)}
+        />
+      )}
     </>
   );
 };

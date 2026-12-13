@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   X, 
   Check, 
@@ -8,6 +9,7 @@ import {
   Building2, 
   FileText 
 } from 'lucide-react';
+import { modalBackdropVariants, modalPanelVariants } from '../../utils/motionPresets';
 import { useTransactions } from '../../context/TransactionContext';
 import type { TransactionType } from '../../types';
 import { getLocalDateTimeInputValue } from '../../utils/dateUtils';
@@ -79,21 +81,29 @@ export const CashTransactionModal: React.FC = () => {
     handleClose();
   };
 
-  if (!isAddCashModalOpen) return null;
-
   const availableCategories = categories.filter(
     (c) => c.type === 'BOTH' || c.type === type
   );
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs overflow-y-auto animate-in fade-in duration-200"
-      onClick={handleClose}
-    >
-      <div
-        className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border-2 border-emerald-500/40 dark:border-emerald-500/40 overflow-hidden my-auto transform transition-all text-left flex flex-col max-h-[92vh]"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {isAddCashModalOpen && (
+        <motion.div
+          variants={modalBackdropVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-md overflow-y-auto"
+          onClick={handleClose}
+        >
+          <motion.div
+            variants={modalPanelVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border-2 border-emerald-500/40 dark:border-emerald-500/40 overflow-hidden my-auto text-left flex flex-col max-h-[92vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
         {/* Header */}
         <div className="flex items-center justify-between px-6 pt-5 pb-3 border-b border-slate-100 dark:border-slate-800 bg-emerald-50/50 dark:bg-emerald-950/20">
           <div className="flex items-center gap-3">
@@ -315,7 +325,9 @@ export const CashTransactionModal: React.FC = () => {
             </button>
           </div>
         </form>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

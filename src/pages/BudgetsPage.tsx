@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { Plus, PiggyBank } from 'lucide-react';
 import { useTransactions } from '../context/TransactionContext';
 import type { Budget } from '../types';
@@ -6,6 +7,9 @@ import { formatCurrency, formatPercentage } from '../utils/formatters';
 import { BudgetCard } from '../components/budgets/BudgetCard';
 import { BudgetModal } from '../components/budgets/BudgetModal';
 import { ConfirmModal } from '../components/layout/ConfirmModal';
+import { RiseTitle, MagneticButton, AnimatedProgressBar } from '../components/common/MotionPrimitives';
+import { AnimatedCounter } from '../components/common/AnimatedCounter';
+import { staggerContainer, fadeUpItem } from '../utils/motionPresets';
 
 export const BudgetsPage: React.FC = () => {
   const { budgets, deleteBudget, getBudgetStatusList, settings } = useTransactions();
@@ -38,29 +42,30 @@ export const BudgetsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 pb-12">
+    <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-6 pb-12">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <motion.div variants={fadeUpItem} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-            Monthly Category Budgets
-          </h1>
+          <RiseTitle
+            text="Monthly Category Budgets"
+            className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight"
+          />
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Set spending targets and prevent overspending with automated warnings
           </p>
         </div>
 
-        <button
+        <MagneticButton
           onClick={handleAddNew}
           className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md shadow-emerald-600/20 cursor-pointer"
         >
           <Plus size={16} />
           <span>Set Category Budget</span>
-        </button>
-      </div>
+        </MagneticButton>
+      </motion.div>
 
       {/* Overview Stat Card */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4">
+      <motion.div variants={fadeUpItem} className="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800/80 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">
@@ -68,7 +73,7 @@ export const BudgetsPage: React.FC = () => {
             </span>
             <div className="flex items-baseline gap-2 mt-1">
               <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
-                {formatCurrency(totalSpent, settings.currency)}
+                <AnimatedCounter value={totalSpent} prefix={settings.currency?.symbol || '₹'} />
               </span>
               <span className="text-sm font-semibold text-slate-400">
                 / {formatCurrency(totalBudgeted, settings.currency)}
@@ -90,19 +95,18 @@ export const BudgetsPage: React.FC = () => {
         </div>
 
         {/* Global Progress Bar */}
-        <div className="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-          <div
-            className={`h-full rounded-full transition-all duration-500 ${
-              overallPercent >= 100
-                ? 'bg-rose-500'
-                : overallPercent >= (settings.budgetAlertThreshold || 80)
-                ? 'bg-amber-500'
-                : 'bg-emerald-500'
-            }`}
-            style={{ width: `${Math.min(overallPercent, 100)}%` }}
-          />
-        </div>
-      </div>
+        <AnimatedProgressBar
+          percent={overallPercent}
+          barClassName={
+            overallPercent >= 100
+              ? 'bg-rose-500'
+              : overallPercent >= (settings.budgetAlertThreshold || 80)
+              ? 'bg-amber-500'
+              : 'bg-emerald-500'
+          }
+          trackClassName="h-3 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"
+        />
+      </motion.div>
 
       {/* Budgets Grid */}
       {budgets.length > 0 ? (
@@ -155,6 +159,6 @@ export const BudgetsPage: React.FC = () => {
         onConfirm={handleConfirmDelete}
         onCancel={() => setDeletingId(null)}
       />
-    </div>
+    </motion.div>
   );
 };

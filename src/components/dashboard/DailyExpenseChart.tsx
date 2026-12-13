@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { 
   ResponsiveContainer, 
   BarChart, 
@@ -12,6 +13,7 @@ import { useTransactions } from '../../context/TransactionContext';
 import { useTheme } from '../../context/ThemeContext';
 import { formatCurrency, formatCompactCurrency } from '../../utils/formatters';
 import { CustomChartTooltip } from './CustomChartTooltip';
+import { GALAXY_SPRING } from '../../utils/motionPresets';
 
 export const DailyExpenseChart: React.FC = () => {
   const { transactions, settings } = useTransactions();
@@ -76,20 +78,30 @@ export const DailyExpenseChart: React.FC = () => {
         </div>
 
         {/* Days count toggle pills */}
-        <div className="flex items-center p-1 bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl">
-          {([7, 14, 30] as const).map((count) => (
-            <button
-              key={count}
-              onClick={() => setDaysCount(count)}
-              className={`px-2.5 py-1 text-xs font-mono font-bold rounded-lg transition-all cursor-pointer ${
-                daysCount === count
-                  ? 'bg-[var(--accent-primary)] text-[var(--bg-page)] shadow-xs'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              {count}D
-            </button>
-          ))}
+        <div className="relative isolate flex items-center p-1 bg-[var(--card-bg)] border border-[var(--card-border)] rounded-xl">
+          {([7, 14, 30] as const).map((count) => {
+            const isActive = daysCount === count;
+            return (
+              <button
+                key={count}
+                onClick={() => setDaysCount(count)}
+                className={`relative px-2.5 py-1 text-xs font-mono font-bold rounded-lg transition-colors cursor-pointer ${
+                  isActive
+                    ? 'text-[var(--bg-page)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="dailyChartDaysPill"
+                    transition={GALAXY_SPRING}
+                    className="absolute inset-0 rounded-lg bg-[var(--accent-primary)] shadow-xs z-0"
+                  />
+                )}
+                <span className="relative z-10">{count}D</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

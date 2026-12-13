@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { MotionConfig } from 'framer-motion';
+import { MotionConfig, AnimatePresence, motion } from 'framer-motion';
+import { FERNLY_EASE_IN, FERNLY_EASE_OUT } from './utils/motionPresets';
 import { TransactionProvider, useTransactions } from './context/TransactionContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -153,7 +154,24 @@ const MainLayout: React.FC = () => {
             </div>
           )}
 
-          {renderActiveTab()}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentTab}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                transition: { duration: 0.36, ease: FERNLY_EASE_OUT },
+              }}
+              exit={{
+                opacity: 0,
+                y: 10,
+                transition: { duration: 0.18, ease: FERNLY_EASE_IN },
+              }}
+            >
+              {renderActiveTab()}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
 

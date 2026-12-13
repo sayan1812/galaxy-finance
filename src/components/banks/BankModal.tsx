@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   X, 
   Building2, 
@@ -6,6 +7,7 @@ import {
   Sparkles,
   Trash2
 } from 'lucide-react';
+import { modalBackdropVariants, modalPanelVariants } from '../../utils/motionPresets';
 import { useTransactions } from '../../context/TransactionContext';
 import { POPULAR_BANKS, BANK_ACCOUNT_TYPES, PLANET_PALETTE } from '../../constants/categories';
 import type { BankAccount, BankAccountType } from '../../types';
@@ -60,8 +62,6 @@ export const BankModal: React.FC<BankModalProps> = ({
     setError('');
   }, [editingBank, isOpen]);
 
-  if (!isOpen) return null;
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -115,8 +115,24 @@ export const BankModal: React.FC<BankModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg rounded-3xl bg-slate-900 border border-slate-700/80 shadow-[0_0_50px_rgba(79,70,229,0.25)] p-6 sm:p-7 text-left text-white max-h-[90vh] overflow-y-auto">
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          variants={modalBackdropVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          onClick={onClose}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+        >
+          <motion.div
+            variants={modalPanelVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-lg rounded-3xl bg-slate-900 border border-slate-700/80 shadow-[0_0_50px_rgba(79,70,229,0.25)] p-6 sm:p-7 text-left text-white max-h-[90vh] overflow-y-auto"
+          >
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-slate-800">
           <div className="flex items-center gap-3">
@@ -330,7 +346,9 @@ export const BankModal: React.FC<BankModalProps> = ({
             </div>
           </div>
         </form>
-      </div>
+          </motion.div>
+        </motion.div>
+      )}
 
       {editingBank && (
         <ConfirmModal
@@ -347,6 +365,6 @@ export const BankModal: React.FC<BankModalProps> = ({
           onCancel={() => setIsDeleteConfirmOpen(false)}
         />
       )}
-    </div>
+    </AnimatePresence>
   );
 };

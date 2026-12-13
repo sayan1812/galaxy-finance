@@ -1,9 +1,12 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { ShieldCheck, Heart, Building2, ChevronRight, Sparkles } from 'lucide-react';
 import { useTransactions } from '../context/TransactionContext';
 import { formatCurrency } from '../utils/formatters';
 import { CategoryManager } from '../components/settings/CategoryManager';
 import { DataManagement } from '../components/settings/DataManagement';
+import { RiseTitle } from '../components/common/MotionPrimitives';
+import { staggerContainer, fadeUpItem } from '../utils/motionPresets';
 
 interface SettingsPageProps {
   onNavigate?: (tab: string) => void;
@@ -13,17 +16,17 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
   const { bankAccounts, totalBankBalance, cashBalance, settings } = useTransactions();
 
   return (
-    <div className="space-y-6 pb-12 text-left">
+    <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-6 pb-12 text-left">
       {/* Page Header */}
-      <div>
+      <motion.div variants={fadeUpItem}>
         <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
           <Sparkles className="text-cyan-400" size={24} />
-          <span>Cosmic & Financial Settings</span>
+          <RiseTitle as="span" text="Cosmic & Financial Settings" />
         </h1>
         <p className="text-xs text-slate-400">
           Preferences, 3D Galaxy intensity, currency configuration, bank vaults, and offline data backups
         </p>
-      </div>
+      </motion.div>
 
       {/* Quick Bank & Vault Management Gateway */}
       {onNavigate && (
@@ -71,6 +74,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onNavigate }) => {
           Crafted with <Heart size={10} className="text-rose-500 fill-rose-500" /> for modern personal finance & cosmic wealth tracking
         </p>
       </div>
-    </div>
+    </motion.div>
   );
 };

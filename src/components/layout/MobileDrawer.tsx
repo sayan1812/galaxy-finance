@@ -1,4 +1,6 @@
 import React, { useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { FERNLY_EASE_OUT, FERNLY_EASE_IN } from '../../utils/motionPresets';
 import { 
   X, 
   BarChart3, 
@@ -101,33 +103,41 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
   };
 
   return (
-    <>
-      {/* Semi-transparent dark backdrop with blur */}
-      <div
-        className={`fixed inset-0 z-50 bg-black/60 backdrop-blur-xs transition-opacity duration-250 ease-out lg:hidden ${
-          isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-        }`}
-        onClick={onClose}
-        aria-hidden="true"
-      />
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          {/* Semi-transparent dark backdrop with blur */}
+          <motion.div
+            key="mobile-drawer-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: FERNLY_EASE_OUT }}
+            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs lg:hidden"
+            onClick={onClose}
+            aria-hidden="true"
+          />
 
-      {/* Slide-out drawer panel */}
-      <aside
-        id="mobile-navigation-drawer"
-        role="dialog"
-        aria-label="Mobile Navigation Menu"
-        aria-modal="true"
-        className={`fixed inset-y-0 left-0 z-50 w-[300px] max-w-[85vw] bg-[var(--header-bg)] text-[var(--text-primary)] border-r border-[var(--divider)] shadow-2xl flex flex-col justify-between transition-transform duration-250 ease-out lg:hidden select-none overflow-x-hidden box-border min-w-0 ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-        style={{
-          boxSizing: 'border-box',
-          paddingTop: 'max(1rem, env(safe-area-inset-top, 16px))',
-          paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 16px))',
-          paddingLeft: 'max(1rem, env(safe-area-inset-left, 16px))',
-          paddingRight: '1rem',
-        }}
-      >
+          {/* Slide-out drawer panel */}
+          <motion.aside
+            key="mobile-drawer-panel"
+            id="mobile-navigation-drawer"
+            role="dialog"
+            aria-label="Mobile Navigation Menu"
+            aria-modal="true"
+            initial={{ x: '-100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '-100%', transition: { duration: 0.22, ease: FERNLY_EASE_IN } }}
+            transition={{ duration: 0.34, ease: FERNLY_EASE_OUT }}
+            className="fixed inset-y-0 left-0 z-50 w-[300px] max-w-[85vw] bg-[var(--header-bg)] text-[var(--text-primary)] border-r border-[var(--divider)] shadow-2xl flex flex-col justify-between lg:hidden select-none overflow-x-hidden box-border min-w-0"
+            style={{
+              boxSizing: 'border-box',
+              paddingTop: 'max(1rem, env(safe-area-inset-top, 16px))',
+              paddingBottom: 'max(1rem, env(safe-area-inset-bottom, 16px))',
+              paddingLeft: 'max(1rem, env(safe-area-inset-left, 16px))',
+              paddingRight: '1rem',
+            }}
+          >
         {/* Top Header & Close button */}
         <div className="w-full min-w-0 flex items-center justify-between pb-4 border-b border-[var(--divider)]">
           <div className="flex items-center gap-3 min-w-0">
@@ -373,7 +383,9 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({
             Galaxy Finance v1.0 • PWA Ready
           </div>
         </div>
-      </aside>
-    </>
+          </motion.aside>
+        </>
+      )}
+    </AnimatePresence>
   );
 };

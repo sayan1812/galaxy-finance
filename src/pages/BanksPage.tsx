@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { 
   Building2, 
   Plus, 
@@ -13,6 +14,9 @@ import { BankModal } from '../components/banks/BankModal';
 import { BankDetailModal } from '../components/banks/BankDetailModal';
 import { CashExpenseModal } from '../components/cash/CashExpenseModal';
 import { ConfirmModal } from '../components/layout/ConfirmModal';
+import { RiseTitle, MagneticButton } from '../components/common/MotionPrimitives';
+import { AnimatedCounter } from '../components/common/AnimatedCounter';
+import { staggerContainer, fadeUpItem } from '../utils/motionPresets';
 import type { BankAccount } from '../types';
 
 export const BanksPage: React.FC = () => {
@@ -53,13 +57,13 @@ export const BanksPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 pb-12 animate-in fade-in duration-200 text-left">
+    <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-6 pb-12 text-left">
       {/* Top Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <motion.div variants={fadeUpItem} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-2.5">
             <Building2 className="text-cyan-400" size={28} />
-            <span>Banks & Financial Vaults</span>
+            <RiseTitle as="span" text="Banks & Financial Vaults" />
           </h1>
           <p className="text-xs text-slate-400 mt-1">
             Manage your individual bank accounts, cash reserves, and multi-bank statements
@@ -67,22 +71,22 @@ export const BanksPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <button
+          <MagneticButton
             onClick={() => {
               setEditingBank(null);
               setIsAddBankModalOpen(true);
             }}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-xs shadow-md shadow-cyan-500/20 transition cursor-pointer"
+            className="flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold text-xs shadow-md shadow-cyan-500/20 transition-colors cursor-pointer"
           >
             <Plus size={16} />
             <span>Add Bank Account</span>
-          </button>
+          </MagneticButton>
 
         </div>
-      </div>
+      </motion.div>
 
       {/* Top Financial Overview Matrix (Section 4 & Section 5 Requirements) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <motion.div variants={fadeUpItem} className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {/* Total Bank Balance Card */}
         <div className="p-5 rounded-3xl bg-slate-900/80 border border-slate-800 shadow-xl backdrop-blur-xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none" />
@@ -95,7 +99,7 @@ export const BanksPage: React.FC = () => {
             </span>
           </div>
           <div className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            {isMasked ? maskCurrency(settings?.currency) : formatCurrency(totalBankBalance, settings?.currency)}
+            {isMasked ? maskCurrency(settings?.currency) : <AnimatedCounter value={totalBankBalance} prefix={settings?.currency?.symbol || '₹'} />}
           </div>
           <p className="text-[11px] text-slate-400 mt-2">
             Combined sum of all savings, salary, and current bank accounts
@@ -115,7 +119,7 @@ export const BanksPage: React.FC = () => {
               </span>
             </div>
             <div className="text-2xl sm:text-3xl font-black text-amber-400 tracking-tight">
-              {isMasked ? maskCurrency(settings?.currency) : formatCurrency(cashBalance, settings?.currency)}
+              {isMasked ? maskCurrency(settings?.currency) : <AnimatedCounter value={cashBalance} prefix={settings?.currency?.symbol || '₹'} />}
             </div>
           </div>
 
@@ -145,7 +149,7 @@ export const BanksPage: React.FC = () => {
             <Sparkles size={16} className="text-cyan-400" />
           </div>
           <div className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            {isMasked ? maskCurrency(settings?.currency) : formatCurrency(netAvailableMoney, settings?.currency)}
+            {isMasked ? maskCurrency(settings?.currency) : <AnimatedCounter value={netAvailableMoney} prefix={settings?.currency?.symbol || '₹'} />}
           </div>
           <div className="text-[11px] text-slate-300 mt-2 font-mono flex items-center justify-between pt-1 border-t border-slate-800">
             <span>Bank: {isMasked ? maskCurrency(settings?.currency) : formatCurrency(totalBankBalance, settings?.currency)}</span>
@@ -153,7 +157,7 @@ export const BanksPage: React.FC = () => {
             <span>Cash: {isMasked ? maskCurrency(settings?.currency) : formatCurrency(cashBalance, settings?.currency)}</span>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Security Architecture Box */}
       <div className="p-4 rounded-2xl bg-blue-950/30 border border-blue-900/60 flex items-start gap-3 text-xs text-blue-300">
@@ -317,6 +321,6 @@ export const BanksPage: React.FC = () => {
           onCancel={() => setBankToDelete(null)}
         />
       )}
-    </div>
+    </motion.div>
   );
 };

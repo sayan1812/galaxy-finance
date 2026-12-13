@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ChevronLeft, 
   ChevronRight, 
@@ -14,8 +15,10 @@ import { MonthCalendar } from '../components/calendar/MonthCalendar';
 import { YearCalendar } from '../components/calendar/YearCalendar';
 import { DayDetailDrawer } from '../components/calendar/DayDetailDrawer';
 import { TransactionItem } from '../components/transactions/TransactionItem';
+import { RiseTitle, MagneticButton } from '../components/common/MotionPrimitives';
 import { formatCurrency } from '../utils/formatters';
 import { isSameMonth } from '../utils/dateUtils';
+import { GALAXY_SPRING, FERNLY_EASE_OUT, staggerContainer, fadeUpItem } from '../utils/motionPresets';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -29,6 +32,7 @@ export const CalendarPage: React.FC = () => {
   const [viewMode, setViewMode] = useState<'month' | 'year'>('month');
   const [currentYear, setCurrentYear] = useState<number>(today.getFullYear());
   const [currentMonth, setCurrentMonth] = useState<number>(today.getMonth()); // 0-11
+  const [monthDir, setMonthDir] = useState<number>(1);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [calendarFilter, setCalendarFilter] = useState<'all' | 'income' | 'expense' | 'cash' | 'bank' | 'upi' | 'card'>('all');
 
@@ -36,6 +40,7 @@ export const CalendarPage: React.FC = () => {
 
   // Month navigation
   const handlePrevMonth = () => {
+    setMonthDir(-1);
     if (currentMonth === 0) {
       setCurrentMonth(11);
       setCurrentYear((y) => y - 1);
@@ -45,6 +50,7 @@ export const CalendarPage: React.FC = () => {
   };
 
   const handleNextMonth = () => {
+    setMonthDir(1);
     if (currentMonth === 11) {
       setCurrentMonth(0);
       setCurrentYear((y) => y + 1);
@@ -102,13 +108,13 @@ export const CalendarPage: React.FC = () => {
   }, [selectedDate, filteredCalendarTxns, currentMonthTxns]);
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="space-y-6">
       {/* Page Title & Navigation Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <motion.div variants={fadeUpItem} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
             <CalendarIcon className="text-emerald-600 dark:text-emerald-400" size={26} />
-            <span>Financial Calendar</span>
+            <RiseTitle as="span" text="Financial Calendar" />
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Visual day-by-day cash & online spending breakdown with itemized views
@@ -118,27 +124,33 @@ export const CalendarPage: React.FC = () => {
         {/* View mode toggle & Quick Action */}
         <div className="flex items-center gap-2 flex-wrap">
           {/* View Mode Toggle */}
-          <div className="p-1 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center">
-            <button
-              onClick={() => setViewMode('month')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                viewMode === 'month'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Month View
-            </button>
-            <button
-              onClick={() => setViewMode('year')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
-                viewMode === 'year'
-                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
-              }`}
-            >
-              Year View
-            </button>
+          <div className="relative isolate p-1 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center">
+            {([
+              { id: 'month' as const, label: 'Month View' },
+              { id: 'year' as const, label: 'Year View' },
+            ]).map((m) => {
+              const isActive = viewMode === m.id;
+              return (
+                <button
+                  key={m.id}
+                  onClick={() => setViewMode(m.id)}
+                  className={`relative px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    isActive
+                      ? 'text-slate-900 dark:text-white'
+                      : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="calendarViewModePill"
+                      transition={GALAXY_SPRING}
+                      className="absolute inset-0 rounded-lg bg-white dark:bg-slate-900 shadow-xs z-0"
+                    />
+                  )}
+                  <span className="relative z-10">{m.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           <button
@@ -149,15 +161,15 @@ export const CalendarPage: React.FC = () => {
             <span>Cash</span>
           </button>
 
-          <button
+          <MagneticButton
             onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition-colors cursor-pointer"
           >
             <Plus size={15} />
             <span>Record</span>
-          </button>
+          </MagneticButton>
         </div>
-      </div>
+      </motion.div>
 
       {/* Month / Year Navigator & Monthly Metric Banner */}
       <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
@@ -216,7 +228,7 @@ export const CalendarPage: React.FC = () => {
         </div>
 
         {/* Section 13 Filter Pills: Income, Expense, Cash, Bank, UPI, Card */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+        <div className="relative isolate flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
           <span className="text-[11px] font-bold text-slate-400 mr-1 uppercase">Filter:</span>
           {[
             { id: 'all', label: 'All Transactions' },
@@ -226,19 +238,29 @@ export const CalendarPage: React.FC = () => {
             { id: 'bank', label: 'Bank Transfers' },
             { id: 'upi', label: 'UPI / QR' },
             { id: 'card', label: 'Cards (Debit/Credit)' },
-          ].map((f) => (
-            <button
-              key={f.id}
-              onClick={() => setCalendarFilter(f.id as typeof calendarFilter)}
-              className={`px-3 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
-                calendarFilter === f.id
-                  ? 'bg-cyan-500 text-slate-950 font-black shadow-sm'
-                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
+          ].map((f) => {
+            const isActive = calendarFilter === f.id;
+            return (
+              <button
+                key={f.id}
+                onClick={() => setCalendarFilter(f.id as typeof calendarFilter)}
+                className={`relative px-3 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  isActive
+                    ? 'text-slate-950 font-black'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="calendarFilterPill"
+                    transition={GALAXY_SPRING}
+                    className="absolute inset-0 rounded-xl bg-cyan-500 shadow-sm z-0"
+                  />
+                )}
+                <span className="relative z-10">{f.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Aggregate Banner for Current Month */}
@@ -292,77 +314,91 @@ export const CalendarPage: React.FC = () => {
       </div>
 
       {/* Main Calendar View: Month or Year */}
-      {viewMode === 'month' ? (
-        <MonthCalendar
-          year={currentYear}
-          month={currentMonth}
-          selectedDate={selectedDate}
-          onSelectDate={(dateStr) => setSelectedDate(dateStr)}
-          customTransactions={filteredCalendarTxns}
-        />
-      ) : (
-        <YearCalendar
-          year={currentYear}
-          onSelectMonth={(monthIdx) => {
-            setCurrentMonth(monthIdx);
-            setViewMode('month');
-          }}
-        />
-      )}
+      <motion.div variants={fadeUpItem}>
+        {viewMode === 'month' ? (
+          <MonthCalendar
+            year={currentYear}
+            month={currentMonth}
+            selectedDate={selectedDate}
+            onSelectDate={(dateStr) => setSelectedDate(dateStr)}
+            customTransactions={filteredCalendarTxns}
+            direction={monthDir}
+          />
+        ) : (
+          <YearCalendar
+            year={currentYear}
+            onSelectMonth={(monthIdx) => {
+              setCurrentMonth(monthIdx);
+              setViewMode('month');
+            }}
+          />
+        )}
+      </motion.div>
 
       {/* Interactive Transaction Ledger Filtered Strictly to Selected Date */}
-      <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4 text-left">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
-          <div>
-            <h3 className="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
-              <CalendarIcon size={18} className="text-emerald-500" />
-              <span>
-                {selectedDate 
-                  ? `Transactions for ${selectedDate}` 
-                  : `Monthly Ledger (${MONTH_NAMES[currentMonth]} ${currentYear})`}
-              </span>
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {selectedDate 
-                ? `${dateFilteredTxns.length} entry/entries on this date` 
-                : 'Tap any calendar date cell above to filter the transaction ledger strictly to that date'}
-            </p>
-          </div>
+      <motion.div variants={fadeUpItem} className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4 text-left">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={selectedDate || `${currentYear}-${currentMonth}`}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6, transition: { duration: 0.12 } }}
+            transition={{ duration: 0.35, ease: FERNLY_EASE_OUT }}
+            className="space-y-4"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div>
+                <h3 className="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                  <CalendarIcon size={18} className="text-emerald-500" />
+                  <span>
+                    {selectedDate 
+                      ? `Transactions for ${selectedDate}` 
+                      : `Monthly Ledger (${MONTH_NAMES[currentMonth]} ${currentYear})`}
+                  </span>
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {selectedDate 
+                    ? `${dateFilteredTxns.length} entry/entries on this date` 
+                    : 'Tap any calendar date cell above to filter the transaction ledger strictly to that date'}
+                </p>
+              </div>
 
-          <div className="flex items-center gap-2">
-            {selectedDate && (
-              <button
-                onClick={() => setSelectedDate(null)}
-                className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-              >
-                Clear Date Filter
-              </button>
-            )}
-            <button
-              onClick={() => setIsAddModalOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition cursor-pointer"
-            >
-              <Plus size={14} />
-              <span>Record Transaction</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Ledger Entries */}
-        <div className="space-y-2">
-          {dateFilteredTxns.length === 0 ? (
-            <div className="py-10 text-center text-xs text-slate-400">
-              {selectedDate 
-                ? `No transactions recorded for ${selectedDate}. Tap + to add your first entry`
-                : 'No transactions recorded yet. Tap + to add your first entry'}
+              <div className="flex items-center gap-2">
+                {selectedDate && (
+                  <button
+                    onClick={() => setSelectedDate(null)}
+                    className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+                  >
+                    Clear Date Filter
+                  </button>
+                )}
+                <button
+                  onClick={() => setIsAddModalOpen(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition cursor-pointer"
+                >
+                  <Plus size={14} />
+                  <span>Record Transaction</span>
+                </button>
+              </div>
             </div>
-          ) : (
-            dateFilteredTxns.map((tx) => (
-              <TransactionItem key={tx.id} transaction={tx} showDate={!selectedDate} />
-            ))
-          )}
-        </div>
-      </div>
+
+            {/* Ledger Entries */}
+            <div className="space-y-2">
+              {dateFilteredTxns.length === 0 ? (
+                <div className="py-10 text-center text-xs text-slate-400">
+                  {selectedDate 
+                    ? `No transactions recorded for ${selectedDate}. Tap + to add your first entry`
+                    : 'No transactions recorded yet. Tap + to add your first entry'}
+                </div>
+              ) : (
+                dateFilteredTxns.map((tx) => (
+                  <TransactionItem key={tx.id} transaction={tx} showDate={!selectedDate} />
+                ))
+              )}
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>
 
       {/* Day Detail Drawer (Optional secondary inspection) */}
       <DayDetailDrawer
@@ -372,6 +408,6 @@ export const CalendarPage: React.FC = () => {
           setIsAddModalOpen(true);
         }}
       />
-    </div>
+    </motion.div>
   );
 };
